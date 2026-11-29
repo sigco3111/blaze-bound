@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>기사단 난투</title>
+<title>블레이즈 바운드</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
-  <div id="load" class="screen"><h1>기사단 난투</h1><div class="bar"><i id="loadbar"></i></div></div>
+  <div id="load" class="screen"><h1>블레이즈 바운드</h1><div class="bar"><i id="loadbar"></i></div></div>
 
   <div id="title" class="screen hide">
-    <h1>기사단 난투</h1>
+    <h1>블레이즈 바운드</h1>
     <p class="sub">1 : 1 결투부터 8인 난투까지</p>
     <div class="col">
       <button class="big" id="btnRpg">RPG 모드<small>키운 능력치로 싸운다</small></button>
-      <button class="big" id="btnArcade">아케이드 모드<small>모두 같은 조건, 실력으로 승부</small></button>
+      <button class="big" id="btnArcade">아케이드 모드<small>육성 보정 없이 기본 성능으로 겨룬다</small></button>
     </div>
-    <p class="hint">조작: A/D 이동 · W 점프 · J 공격(연타 콤보) · K 스킬 · L 가드 · Shift 대시 · S+W 발판 내려가기</p>
+    <p class="hint">조작: A/D 이동 · W 점프(공중에서 한 번 더) · J 공격(연타 콤보) · K 스킬 · L 가드 · Shift 대시 · S+W 발판 내려가기</p>
   </div>
 
   <div id="setup" class="screen hide">
@@ -28,7 +28,13 @@
     <div class="row"><label>승리 규칙</label><div id="ruleChips" class="chips"></div></div>
     <div class="row"><label>AI 난이도</label><div id="aiChips" class="chips"></div></div>
     <div class="row"><label>전장</label><div id="mapChips" class="chips"></div></div>
-    <div class="nav"><button id="backTitle" class="ghost">뒤로</button><button id="toSelect" class="big sm">캐릭터 선택</button></div>
+    <div class="nav"><button id="backTitle" class="ghost">뒤로</button><button id="toGear" class="ghost hide">장비 정비</button><button id="toSelect" class="big sm">캐릭터 선택</button></div>
+  </div>
+
+  <div id="gear" class="screen hide">
+    <h2>장비 정비</h2><p id="gearInfo" class="sub"></p>
+    <div id="gearBody" class="gear"></div><p id="gearStat" class="sub"></p>
+    <div class="nav"><button id="gearBack" class="big sm">완료</button></div>
   </div>
 
   <div id="select" class="screen hide">

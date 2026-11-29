@@ -30,3 +30,7 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #touch button{height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,24,40,.55);font-size:15px}
 #touch button.on{background:rgba(255,211,74,.6)}
 #touch .a,#touch .s{height:78px}
+
+.gear{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}.gcol h3{margin:4px 0;text-align:center;color:#9bd}
+.item{background:#171c30;border:2px solid #334;border-radius:10px;padding:8px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px}.item.eq{border-color:#ffd34a}
+.item span{font-size:12px;color:#aab}.item .chip{align-self:flex-start;padding:4px 10px;font-size:13px}.item .chip:disabled{opacity:.5}
