@@ -27,8 +27,8 @@ const CLASSES = {
     name: '기사', desc: '단단하고 묵직한 근접. 방패 돌진은 맞아도 밀리지 않는다.', hp: 1150, speed: 290, jump: 880,
     stats: { 체력: 5, 공격: 3, 속도: 2, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [3, 5], dmg: 34, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .062 },
-      { a: 'atk2', f: [4, 6], dmg: 46, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .066 },
+      { a: 'atk1', f: [3, 5], dmg: 34, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056 },
+      { a: 'atk2', f: [4, 6], dmg: 46, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06 },
     ],
     skill: { name: '방패 돌진', cd: 6.5 },
   },
@@ -36,9 +36,9 @@ const CLASSES = {
     name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 950, speed: 330, jump: 900,
     stats: { 체력: 3, 공격: 4, 속도: 4, 사거리: 3 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 6], dmg: 24, reach: 105, kb: [240, -80], stun: .3, lunge: 140, rate: .055 },
-      { a: 'atk2', f: [2, 4], dmg: 26, reach: 110, kb: [260, -90], stun: .3, lunge: 150, rate: .055 },
-      { a: 'atk3', f: [4, 7], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .058 },
+      { a: 'atk1', f: [4, 6], dmg: 24, reach: 105, kb: [240, -80], stun: .3, lunge: 140, rate: .04 },
+      { a: 'atk2', f: [2, 4], dmg: 26, reach: 110, kb: [260, -90], stun: .3, lunge: 150, rate: .04 },
+      { a: 'atk3', f: [4, 7], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .05 },
     ],
     skill: { name: '검기', cd: 5 },
   },
@@ -64,7 +64,7 @@ const CLASSES = {
   mage: {
     name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 850, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-    atk: [{ a: 'atk1', f: [4, 4], dmg: 20, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .055, bolt: true }],
+    atk: [{ a: 'atk1', f: [4, 4], dmg: 24, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .055, bolt: true }],
     skill: { name: '화염구', cd: 6 },
   },
   assassin: {
