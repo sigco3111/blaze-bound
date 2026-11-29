@@ -27,8 +27,8 @@ const CLASSES = {
     name: '기사', desc: '단단하고 묵직한 근접. 방패 돌진은 맞아도 밀리지 않는다.', hp: 1150, speed: 290, jump: 880,
     stats: { 체력: 5, 공격: 3, 속도: 2, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 4], dmg: 34, reach: 110, kb: [320, -120], stun: .34, lunge: 150, rate: .062 },
-      { a: 'atk2', f: [3, 5], dmg: 46, reach: 120, kb: [520, -240], stun: .45, lunge: 170, rate: .066 },
+      { a: 'atk1', f: [3, 5], dmg: 34, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .062 },
+      { a: 'atk2', f: [4, 6], dmg: 46, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .066 },
     ],
     skill: { name: '방패 돌진', cd: 6.5 },
   },
@@ -36,9 +36,9 @@ const CLASSES = {
     name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 950, speed: 330, jump: 900,
     stats: { 체력: 3, 공격: 4, 속도: 4, 사거리: 3 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [3, 4], dmg: 24, reach: 115, kb: [240, -80], stun: .3, lunge: 140, rate: .055 },
-      { a: 'atk2', f: [3, 4], dmg: 26, reach: 120, kb: [260, -90], stun: .3, lunge: 150, rate: .055 },
-      { a: 'atk3', f: [4, 6], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .058 },
+      { a: 'atk1', f: [4, 6], dmg: 24, reach: 80, kb: [240, -80], stun: .3, lunge: 140, rate: .055 },
+      { a: 'atk2', f: [2, 4], dmg: 26, reach: 85, kb: [260, -90], stun: .3, lunge: 150, rate: .055 },
+      { a: 'atk3', f: [4, 7], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .058 },
     ],
     skill: { name: '검기', cd: 5 },
   },
@@ -46,8 +46,8 @@ const CLASSES = {
     name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 900, speed: 340, jump: 940,
     stats: { 체력: 3, 공격: 3, 속도: 4, 사거리: 5 }, kiter: true,
     atk: [
-      { a: 'atk1', f: [2, 3], dmg: 20, reach: 175, kb: [220, -60], stun: .28, lunge: 80, rate: .055 },
-      { a: 'atk2', f: [2, 3], dmg: 22, reach: 185, kb: [240, -70], stun: .28, lunge: 80, rate: .055 },
+      { a: 'atk1', f: [3, 3], dmg: 20, reach: 110, kb: [220, -60], stun: .28, lunge: 80, rate: .055 },
+      { a: 'atk2', f: [3, 3], dmg: 22, reach: 110, kb: [240, -70], stun: .28, lunge: 80, rate: .055 },
       { a: 'atk3', f: [3, 5], dmg: 36, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
     ],
     skill: { name: '창 투척', cd: 5.5 },
@@ -56,8 +56,8 @@ const CLASSES = {
     name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1000, speed: 360, jump: 920,
     stats: { 체력: 4, 공격: 4, 속도: 5, 사거리: 1 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 3], dmg: 22, reach: 90, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
-      { a: 'atk2', f: [3, 4], dmg: 34, reach: 100, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
+      { a: 'atk1', f: [4, 5], dmg: 22, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
+      { a: 'atk2', f: [4, 5], dmg: 34, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
     skill: { name: '승천권', cd: 7 },
   },
@@ -71,8 +71,8 @@ const CLASSES = {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [1, 2], dmg: 18, reach: 90, kb: [160, -50], stun: .22, lunge: 220, rate: .05 },
-      { a: 'atk2', f: [1, 2], dmg: 20, reach: 95, kb: [180, -60], stun: .24, lunge: 220, rate: .05 },
+      { a: 'atk1', f: [2, 2], dmg: 18, reach: 110, kb: [160, -50], stun: .22, lunge: 220, rate: .05 },
+      { a: 'atk2', f: [2, 3], dmg: 20, reach: 115, kb: [180, -60], stun: .24, lunge: 220, rate: .05 },
       { a: 'atk1', f: [1, 2], dmg: 28, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
     ],
     skill: { name: '그림자 이동', cd: 5.5 },
@@ -726,7 +726,7 @@ class Match {
       ctx.fillStyle = '#ccc'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('가드 게이지', x + 6, y + 28);
     }
     if (this.phase === 'intro' || this.msgT > 0 || this.phase === 'roundEnd' || this.over) {
-      let m = this.msg; if (this.over) m = this.tie ? '무승부' : (this.win ? '승리!' : '패배...');
+      let m = this.msg; if (this.over && this.resultShown) { m = ''; } else if (this.over) m = this.tie ? '무승부' : (this.win ? '승리!' : '패배...');
       ctx.textAlign = 'center'; ctx.font = 'bold 72px Galmuri11, sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = '#000'; ctx.fillStyle = this.over ? (this.win ? '#ffe27a' : '#ff8888') : '#fff';
       ctx.strokeText(m, W / 2, H / 2 - 80); ctx.fillText(m, W / 2, H / 2 - 80);
     }
@@ -859,6 +859,7 @@ function startMatch() {
   fxl.clear(); match = new Match(cfg, fxl); if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide');
 }
 function endMatch(m) {
+  m.resultShown = true;
   let html = '';
   if (state.mode === 'rpg') {
     const s = state.save; const gain = Math.round((m.win ? 60 : 25) + m.player.kills * 12 + (state.ai * 15)); const gold = Math.round(gain * .8);
