@@ -525,7 +525,17 @@ class Match {
       const cols = p.w > 300 ? [p.w * .2, p.w * .8] : [p.w * .5];
       for (const cx of cols) {
         const px = cx - 16;
-        if (wood) { t(PC, 3, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(PC, 4, px, Math.min(y, hh - 64)); t(PC, 4, px, hh - 32); } else { t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32); }
+        if (wood) {
+          const sm = document.createElement('canvas'); sm.width = 16; sm.height = 16; const sx = sm.getContext('2d'); sx.drawImage(T, PC * 17, 3 * 17, 16, 16, 0, 0, 16, 16);
+          const dd = sx.getImageData(0, 0, 16, 16).data, cnt = {}; for (let i = 0; i < dd.length; i += 4) if (dd[i + 3] > 200) { const k = dd[i] + ',' + dd[i + 1] + ',' + dd[i + 2]; cnt[k] = (cnt[k] || 0) + 1; }
+          const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]); const mid = ks[0] || '150,110,70', drk = ks[ks.length - 1] || '60,40,20';
+          const bw = 22, bx = Math.round(cx - bw / 2), by = SH - 6;
+          x.fillStyle = 'rgb(' + drk + ')'; x.fillRect(bx - 2, by, bw + 4, hh - by - 4);
+          x.fillStyle = 'rgb(' + mid + ')'; x.fillRect(bx, by, bw, hh - by - 4);
+          x.fillStyle = 'rgba(0,0,0,.25)'; for (let gx = bx + 4; gx < bx + bw - 2; gx += 6) x.fillRect(gx, by, 2, hh - by - 4);
+          x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(bx, by, 4, hh - by - 4);
+          x.fillStyle = 'rgb(' + drk + ')'; for (let gy = by + 20; gy < hh - 12; gy += 46) x.fillRect(bx - 2, gy, bw + 4, 4);
+        } else { t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32); }
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
       for (let row = 0; row < 2; row++) { const rr = (row ? 3 : 0) + RO, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
