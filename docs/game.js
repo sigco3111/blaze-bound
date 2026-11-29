@@ -517,18 +517,18 @@ class Match {
     const key = this.map + '|' + p.x + '|' + p.y + '|' + p.w; PCACHE = PCACHE || {};
     let c = PCACHE[key]; const T = IMG.tiles;
     if (!c && T && T.width) {
-      const wood = false;
-      const filt = { tundra: 'hue-rotate(150deg) saturate(1.2) brightness(1.05)', grotto: 'hue-rotate(130deg) saturate(1.1)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.7) brightness(1.0)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.75) saturate(.8)', forest: 'brightness(.85) saturate(.7)' }[this.map] || '';
+      const wood = this.map === 'forest' || this.map === 'canopy'; const PC = this.map === 'canopy' ? 4 : 6, RO = wood ? 5 : 0;
+      const filt = { tundra: 'hue-rotate(150deg) saturate(1.2) brightness(1.05)', grotto: 'hue-rotate(130deg) saturate(1.1)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.7) brightness(1.0)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
       const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
       const t = (col, row, dx, dy, dw = 32) => x.drawImage(T, col * 17, row * 17, 16, 16, Math.round(dx), Math.round(dy), Math.ceil(dw), 32);
       const cols = p.w > 300 ? [p.w * .2, p.w * .8] : [p.w * .5];
       for (const cx of cols) {
         const px = cx - 16;
-        t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32);
+        if (wood) { t(PC, 3, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(PC, 4, px, Math.min(y, hh - 64)); t(PC, 4, px, hh - 32); } else { t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32); }
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
-      for (let row = 0; row < 2; row++) { const rr = row ? 3 : 0, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
+      for (let row = 0; row < 2; row++) { const rr = (row ? 3 : 0) + RO, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
       // 불규칙한 깨진 윤곽: 아랫단 가장자리와 모서리를 4px 단위로 깎음
       const seed = (p.x * 13 + p.y * 7) | 0, rr = (i) => { const v = Math.sin(seed + i * 78.233) * 43758.5; return v - Math.floor(v); };
       x.globalCompositeOperation = 'destination-out';
