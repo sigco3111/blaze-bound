@@ -837,7 +837,7 @@ function buildGear() {
   for (const slot of Object.keys(ITEMS)) {
     const col = document.createElement('div'); col.className = 'gcol'; col.innerHTML = `<h3>${SLOT_NAME[slot]}</h3>`;
     ITEMS[slot].forEach((it) => {
-      const own = s.owned.includes(it.id), eq = s.eq[slot] === it.id;
+      const own = it.price === 0 || s.owned.includes(it.id), eq = s.eq[slot] === it.id;
       const d = document.createElement('div'); d.className = 'item' + (eq ? ' eq' : '');
       d.innerHTML = `<b>${it.name}</b><span>${it.d}</span>`;
       const b = document.createElement('button'); b.className = 'chip';
