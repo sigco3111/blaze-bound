@@ -525,10 +525,17 @@ class Match {
       const cols = p.w > 300 ? [p.w * .2, p.w * .8] : [p.w * .5];
       for (const cx of cols) {
         const px = cx - 16;
-        t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 64; y += 32) t(3, 6, px, y); t(1, 6, px, hh - 32);
+        t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32);
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
       for (let row = 0; row < 2; row++) { const rr = row ? 3 : 0, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
+      // 불규칙한 깨진 윤곽: 아랫단 가장자리와 모서리를 4px 단위로 깎음
+      const seed = (p.x * 13 + p.y * 7) | 0, rr = (i) => { const v = Math.sin(seed + i * 78.233) * 43758.5; return v - Math.floor(v); };
+      x.globalCompositeOperation = 'destination-out';
+      for (let px = 0; px < p.w; px += 4) { const d = Math.floor(rr(px) * 3) * 4 + (rr(px + 1) > .86 ? 8 : 0); if (d) x.fillRect(px, SH - d, 4, d); }
+      for (let k = 0; k < 3; k++) { x.fillRect(0, k * 4, 12 - k * 4, 4); x.fillRect(p.w - 12 + k * 4, k * 4, 12 - k * 4, 4); }
+      x.globalCompositeOperation = 'source-over';
+      for (const cx of cols) { x.drawImage(T, 1 * 17, 0, 16, 16, Math.round(cx - 40), hh - 28, 32, 32 * 0 + 28 * 1.1 | 0); }
       x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .3; x.fillStyle = pc.base; x.fillRect(0, 0, c.width, c.height);
       PCACHE[key] = c;
     }
