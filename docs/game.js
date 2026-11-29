@@ -36,8 +36,8 @@ const CLASSES = {
     name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 950, speed: 330, jump: 900,
     stats: { 체력: 3, 공격: 4, 속도: 4, 사거리: 3 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 6], dmg: 24, reach: 80, kb: [240, -80], stun: .3, lunge: 140, rate: .055 },
-      { a: 'atk2', f: [2, 4], dmg: 26, reach: 85, kb: [260, -90], stun: .3, lunge: 150, rate: .055 },
+      { a: 'atk1', f: [4, 6], dmg: 24, reach: 105, kb: [240, -80], stun: .3, lunge: 140, rate: .055 },
+      { a: 'atk2', f: [2, 4], dmg: 26, reach: 110, kb: [260, -90], stun: .3, lunge: 150, rate: .055 },
       { a: 'atk3', f: [4, 7], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .058 },
     ],
     skill: { name: '검기', cd: 5 },
@@ -46,8 +46,8 @@ const CLASSES = {
     name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 900, speed: 340, jump: 940,
     stats: { 체력: 3, 공격: 3, 속도: 4, 사거리: 5 }, kiter: true,
     atk: [
-      { a: 'atk1', f: [3, 3], dmg: 20, reach: 110, kb: [220, -60], stun: .28, lunge: 80, rate: .055 },
-      { a: 'atk2', f: [3, 3], dmg: 22, reach: 110, kb: [240, -70], stun: .28, lunge: 80, rate: .055 },
+      { a: 'atk1', f: [3, 3], dmg: 17, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
+      { a: 'atk2', f: [3, 3], dmg: 19, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
       { a: 'atk3', f: [3, 5], dmg: 36, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
     ],
     skill: { name: '창 투척', cd: 5.5 },
@@ -62,17 +62,17 @@ const CLASSES = {
     skill: { name: '승천권', cd: 7 },
   },
   mage: {
-    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 780, speed: 300, jump: 900,
+    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 850, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-    atk: [{ a: 'atk1', f: [4, 4], dmg: 14, reach: 0, kb: [140, -40], stun: .22, lunge: 0, rate: .055, bolt: true }],
+    atk: [{ a: 'atk1', f: [4, 4], dmg: 20, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .055, bolt: true }],
     skill: { name: '화염구', cd: 6 },
   },
   assassin: {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 2], dmg: 18, reach: 110, kb: [160, -50], stun: .22, lunge: 220, rate: .05 },
-      { a: 'atk2', f: [2, 3], dmg: 20, reach: 115, kb: [180, -60], stun: .24, lunge: 220, rate: .05 },
+      { a: 'atk1', f: [2, 2], dmg: 15, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05 },
+      { a: 'atk2', f: [2, 3], dmg: 17, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05 },
       { a: 'atk1', f: [1, 2], dmg: 28, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
     ],
     skill: { name: '그림자 이동', cd: 5.5 },
@@ -208,7 +208,7 @@ class Match {
     const n = list.length; this.slots = [];
     list.forEach(([team, kind], i) => {
       let cid = c.playerClass;
-      if (kind !== 'p') { const pool = CLASS_IDS.filter((x) => !used.has(x)); cid = (pool.length ? pool : CLASS_IDS)[Math.floor(Math.random() * (pool.length ? pool.length : CLASS_IDS.length))]; used.add(cid); if (used.size >= CLASS_IDS.length) used.clear(); }
+      if (kind !== 'p' && c.enemyClass) cid = c.enemyClass; else if (kind !== 'p') { const pool = CLASS_IDS.filter((x) => !used.has(x)); cid = (pool.length ? pool : CLASS_IDS)[Math.floor(Math.random() * (pool.length ? pool.length : CLASS_IDS.length))]; used.add(cid); if (used.size >= CLASS_IDS.length) used.clear(); }
       const teamSide = c.type === 'ffa' ? -1 : team;
       const color = c.type === 'ffa' ? TEAM_COL[i % 8] : TEAM_COL[team];
       const x = c.type === 'ffa' ? 200 + (i + .5) * (W - 400) / n : (team === 0 ? 260 + (i % 4) * 70 : W - 260 - (i % 4) * 70);
@@ -719,7 +719,7 @@ class Match {
     // 플레이어 하단
     const p = this.player;
     if (p) {
-      const x = 24, y = H - 48; ctx.textAlign = 'left';
+      const x = isTouch() ? 170 : 24, y = H - 48; ctx.textAlign = 'left';
       ctx.font = '16px Galmuri11, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y, 330, 34);
       ctx.fillStyle = '#9bd4ff'; ctx.fillRect(x + 6, y + 6, 120 * p.stam / p.stamMax, 6); ctx.strokeStyle = '#345'; ctx.strokeRect(x + 6, y + 6, 120, 6);
       const cd = p.skillCd > 0; ctx.fillStyle = cd ? '#888' : '#ffe27a'; ctx.fillText(`${p.cls.skill.name} ${cd ? p.skillCd.toFixed(1) + 's' : '준비'}`, x + 140, y + 12);
@@ -853,7 +853,7 @@ function buildGear() {
 function startMatch() {
   const map = state.map === 'random' ? MAPS[Math.floor(Math.random() * MAPS.length)].id : state.map;
   const cfg = {
-    type: state.type, size: state.type === 'team' ? state.size : state.ffa, rule: state.rule, ai: state.ai, map, playerClass: state.cls, killTime: 120,
+    type: state.type, size: state.type === 'team' ? state.size : state.ffa, rule: state.rule, ai: state.ai, enemyClass: state.enemyClass, map, playerClass: state.cls, killTime: 120,
     mods: state.mode === 'rpg' ? rpgMods(state.save) : { hp: 1, dmg: 1, speed: 1, def: 0 }, aiMods: state.mode === 'rpg' ? levelMods(Math.max(1, state.save.level + state.ai - 1)) : null, playerName: state.mode === 'rpg' ? `Lv.${state.save.level}` : '나',
   };
   fxl.clear(); match = new Match(cfg, fxl); if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide');
