@@ -62,9 +62,9 @@ const CLASSES = {
     skill: { name: '승천권', cd: 7 },
   },
   mage: {
-    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 850, speed: 300, jump: 900,
+    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 880, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-    atk: [{ a: 'atk1', f: [4, 4], dmg: 24, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .055, bolt: true }],
+    atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true }],
     skill: { name: '화염구', cd: 6 },
   },
   assassin: {
