@@ -3,7 +3,7 @@ import { SPRITE_META } from './meta.js';
 import { FxLayer } from './fxlayer.js';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
-let PLATFORMS = [];
+let PLATFORMS = []; let PCACHE = null;
 const LAYOUTS = {
   tiers: [{ x: 100, w: 280, y: 450 }, { x: 900, w: 280, y: 450 }, { x: 470, w: 340, y: 315 }],
   stairs: [{ x: 50, w: 210, y: 470 }, { x: 260, w: 200, y: 355 }, { x: 820, w: 200, y: 355 }, { x: 1020, w: 210, y: 470 }, { x: 520, w: 240, y: 450 }],
@@ -87,6 +87,7 @@ async function loadAssets(onProg) {
   const jobs = [];
   for (const cid of CLASS_IDS) for (const a of Object.keys(SPRITE_META[cid].anims)) jobs.push(loadImg(`assets/spr/${cid}/${a}.png`).then((i) => { IMG[cid + '/' + a] = i; }));
   for (const m of MAPS) jobs.push(loadImg(`assets/bg/${m.id}.jpg`).then((i) => { IMG['bg/' + m.id] = i; }));
+  jobs.push(loadImg('assets/tiles/dungeon.png').then((i) => { IMG.tiles = i; }));
   jobs.push(loadImg('assets/spr/fx/spear.png').then((i) => { IMG.spear = i; }));
   let n = 0; jobs.forEach((j) => j.then(() => onProg && onProg(++n / jobs.length)));
   await Promise.all(jobs);
@@ -513,40 +514,48 @@ class Match {
     }
   }
   drawPlat(ctx, p, pc) {
-    const ice = this.map === 'tundra' || this.map === 'grotto', wood = this.map === 'forest' || this.map === 'canopy';
-    const seed = (p.x * 7 + p.y * 3) | 0; const rr = (i) => { const v = Math.sin(seed + i * 12.9898) * 43758.5; return v - Math.floor(v); };
-    const T = 12, H = 34; // 윗면 깊이, 옆면 두께
-    // 지지 기둥(무너진 석주): 낮은 단은 바닥까지, 높은 단은 짧은 받침
-    const cols = p.w > 300 ? [p.x + p.w * .22, p.x + p.w * .78] : [p.x + p.w * .5];
-    for (const cx of cols) {
-      const bot = p.y < 400 ? p.y + 70 + rr(cx) * 30 : GROUND + 6;
-      const g = ctx.createLinearGradient(cx - 16, 0, cx + 16, 0); g.addColorStop(0, pc.dark); g.addColorStop(.5, pc.base); g.addColorStop(1, pc.dark);
-      ctx.fillStyle = g; ctx.fillRect(cx - 15, p.y + H - 4, 30, bot - p.y - H + 4);
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let y = p.y + H + 14; y < bot - 6; y += 26) ctx.fillRect(cx - 15, y, 30, 2);
-      if (p.y < 400) { ctx.fillStyle = pc.base; ctx.beginPath(); ctx.moveTo(cx - 15, bot); ctx.lineTo(cx - 6, bot + 7); ctx.lineTo(cx + 2, bot + 2); ctx.lineTo(cx + 15, bot + 6); ctx.lineTo(cx + 15, bot); ctx.fill(); }
+    const key = this.map + '|' + p.x + '|' + p.y + '|' + p.w; PCACHE = PCACHE || {};
+    let c = PCACHE[key]; const T = IMG.tiles;
+    if (!c && T && T.width) {
+      const wood = false;
+      const filt = { tundra: 'hue-rotate(150deg) saturate(1.2) brightness(1.05)', grotto: 'hue-rotate(130deg) saturate(1.1)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.7) brightness(1.0)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.75) saturate(.8)', forest: 'brightness(.85) saturate(.7)' }[this.map] || '';
+      const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
+      const t = (col, row, dx, dy, dw = 32) => x.drawImage(T, col * 17, row * 17, 16, 16, Math.round(dx), Math.round(dy), Math.ceil(dw), 32);
+      const cols = p.w > 300 ? [p.w * .2, p.w * .8] : [p.w * .5];
+      for (const cx of cols) {
+        const px = cx - 16;
+        t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 64; y += 32) t(3, 6, px, y); t(1, 6, px, hh - 32);
+      }
+      const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
+      for (let row = 0; row < 2; row++) { const rr = row ? 3 : 0, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
+      x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .3; x.fillStyle = pc.base; x.fillRect(0, 0, c.width, c.height);
+      PCACHE[key] = c;
     }
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, GROUND + 10, p.w * .4, 10, 0, 0, 7); ctx.fill();
-    // 옆면
-    ctx.fillStyle = pc.base; ctx.fillRect(p.x, p.y + T * .5, p.w, H);
-    ctx.fillStyle = pc.dark; ctx.globalAlpha = .55; ctx.fillRect(p.x, p.y + T * .5 + H - 8, p.w, 8); ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
-    const bw = wood ? 40 : 56; for (let k = 0, row = 0; k < p.w; k += bw) { const x = p.x + k; ctx.beginPath(); ctx.moveTo(x, p.y + T * .5); ctx.lineTo(x, p.y + T * .5 + H); ctx.stroke(); }
-    if (!wood) { ctx.beginPath(); ctx.moveTo(p.x, p.y + T * .5 + 17); ctx.lineTo(p.x + p.w, p.y + T * .5 + 17); ctx.stroke(); }
-    // 아랫단 들쭉날쭉한 깨진 모서리
-    ctx.fillStyle = pc.dark; ctx.beginPath(); ctx.moveTo(p.x, p.y + T * .5 + H);
-    for (let x = p.x; x <= p.x + p.w; x += 14) ctx.lineTo(x, p.y + T * .5 + H + 3 + rr(x) * 9); ctx.lineTo(p.x + p.w, p.y + T * .5 + H); ctx.fill();
-    // 윗면(밟는 면): 밝게, 가장자리 하이라이트
-    ctx.fillStyle = ice ? '#cfeaf5' : pc.top; ctx.fillRect(p.x - 3, p.y - T * .5, p.w + 6, T);
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(p.x - 3, p.y - T * .5, p.w + 6, 2);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < p.w; k += bw) ctx.fillRect(p.x + k, p.y - T * .5 + 4, 2, T - 4);
-    if (wood) { ctx.fillStyle = 'rgba(70,140,60,.8)'; for (let x = p.x; x < p.x + p.w; x += 9) ctx.fillRect(x, p.y - T * .5 - 2, 6, 3 + rr(x) * 3); }
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, GROUND + 10, p.w * .4, 10, 0, 0, 7); ctx.fill();
+    if (c) { ctx.imageSmoothingEnabled = false; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; ctx.drawImage(c, p.x, p.y - 8); ctx.restore(); }
+    else { ctx.fillStyle = '#777'; ctx.fillRect(p.x, p.y, p.w, 20); }
+  }
+  nodeOf(f) {
+    if (f.y >= GROUND - 4) return -1;
+    let bi = -1, by = GROUND;
+    PLATFORMS.forEach((p, i) => { if (f.x > p.x - 6 && f.x < p.x + p.w + 6 && p.y >= f.y - 8 && p.y < by) { by = p.y; bi = i; } });
+    return bi;
+  }
+  nextNode(f, t) {
+    const R = (i) => i < 0 ? { x: -9999, w: 19999, y: GROUND } : PLATFORMS[i];
+    const s0 = this.nodeOf(f), g = this.nodeOf(t); if (s0 === g) return null;
+    const N = PLATFORMS.length, prev = {}, q = [s0]; prev[s0] = null;
+    const ok = (i, j) => { const A = R(i), B = R(j); const gap = Math.max(0, B.x - (A.x + A.w), A.x - (B.x + B.w)); const up = A.y - B.y; return up > 4 ? (up <= 200 && gap <= 130) : (up < -4 ? gap <= 220 : gap <= 200); };
+    while (q.length) { const i = q.shift(); if (i === g) break; for (let j = -1; j < N; j++) if (j !== i && !(j in prev) && ok(i, j)) { prev[j] = i; q.push(j); } }
+    if (!(g in prev)) return null; let c = g; while (prev[c] !== s0 && prev[c] !== null) c = prev[c]; return c;
   }
   platToward(f, t) {
     let best = null, bs = 1e9;
     for (const p of PLATFORMS) {
-      if (p.y > f.y - 40) continue; if (p.y < t.y - 90) continue; if (f.y - p.y > 300) continue;
+      if (p.y > f.y - 40) continue; if (p.y < t.y - 90) continue; if (f.y - p.y > (f.ground ? 165 : f.air2 ? 260 : 40)) continue;
       const hx = f.x < p.x ? p.x - f.x : (f.x > p.x + p.w ? f.x - p.x - p.w : 0);
-      const sc = hx + Math.abs(p.y - t.y) * .5 + (p.x + p.w / 2 < t.x ? 0 : 0); if (sc < bs) { bs = sc; best = p; }
+      const sc = hx + Math.abs(p.y - t.y) * 1.2 + Math.abs(p.x + p.w / 2 - t.x) * .3; if (sc < bs) { bs = sc; best = p; }
     }
     return best;
   }
@@ -566,20 +575,23 @@ class Match {
       if (f.cls.kiter && ad < 520 && Math.random() < .5) ai.wantAtk = 1;
       if (f.skillCd <= 0 && ad < 560 && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
       if (t.state === 'atk' || t.state === 'skill') { if (ad < 170 && Math.random() < [.1, .3, .5][L]) { if (Math.random() < .6) ai.wantGuard = 1; else ai.wantDash = 1; } }
-      ai.goX = null;
-      if (dy < -70) {
-        const best = this.platToward(f, t);
-        if (best) { const gx = clamp(f.x, best.x + 24, best.x + best.w - 24); ai.goX = gx; if (Math.abs(f.x - gx) < 36 && f.ground) { ai.wantJump = 1; ai.dropNow = 0; } else ai.dir = sgn(gx - f.x); if (best.x + 24 > f.x || best.x + best.w - 24 < f.x) ai.dir = sgn(gx - f.x); }
-        else if (f.ground && Math.random() < .6) ai.wantJump = 1;
+      ai.goX = null; ai.route = null;
+      if (f.ground && Math.abs(dy) > 70) {
+        const nx = this.nextNode(f, t);
+        if (nx !== null) {
+          const B = nx < 0 ? { x: 0, w: W, y: GROUND } : PLATFORMS[nx]; ai.route = nx;
+          const gx = clamp(f.x, B.x + 24, B.x + B.w - 24); const hxd = Math.abs(f.x - gx);
+          if (B.y < f.y - 4) { ai.goX = gx; ai.dir = hxd > 6 ? sgn(gx - f.x) : 0; if (hxd < 190) ai.wantJump = 1; ai.wantAtk = 0; }
+          else if (hxd < 6) ai.dropNow = 1; else { ai.goX = gx; ai.dir = sgn(gx - f.x); } if (!ai.dropNow) ai.wantAtk = 0;
+        }
       }
-      
       if (Math.random() < .03) ai.wantJump = 1;
       if (L > 0 && ad > 350 && Math.random() < .1) ai.wantDash = 1;
       if (f.ground && f.y < GROUND - 50 && dy > 90 && Math.random() < .4) { ai.dropNow = 1; }
       f.facePending = sgn(dx);
     }
-    if (!f.ground && f.air2 && dy < -80 && f.vy > -120 && ai.goX !== null && Math.abs(f.x - ai.goX) < 120) I.jump = 1;
-    I.dir = ai.dir; if (ai.dir === 0 && f.state === 'idle' || f.state === 'run') { if (ai.wantAtk || ai.wantSkill) f.face = sgn(dx); }
+    if (!f.ground && f.air2 && ai.route !== null && ai.route !== undefined && ai.goX !== null) { const B = ai.route < 0 ? null : PLATFORMS[ai.route]; if (B && B.y < f.y - 20 && f.vy > -60) I.jump = 1; if (B && Math.abs(f.x - ai.goX) > 12) I.dir = sgn(ai.goX - f.x); }
+    if (!(f.ground === false && ai.route != null && ai.goX !== null)) I.dir = ai.dir; if (ai.dir === 0 && f.state === 'idle' || f.state === 'run') { if (ai.wantAtk || ai.wantSkill) f.face = sgn(dx); }
     if (ai.wantAtk) { I.atk = 1; if (f.state === 'idle') f.face = sgn(dx); ai.wantAtk = 0; }
     if (ai.wantSkill) { I.skill = 1; f.face = sgn(dx); ai.wantSkill = 0; }
     if (ai.wantJump) { I.jump = 1; ai.wantJump = 0; }
