@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b12';
-import { FxLayer } from './fxlayer.js?v=b12';
+import { SPRITE_META } from './meta.js?v=b13';
+import { FxLayer } from './fxlayer.js?v=b13';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -501,7 +501,7 @@ class Match {
     } else if (f.state === 'skill') {
       this.doSkill(f, dt, I);
     } else if (f.state === 'guard') {
-      f.setAnim('idle'); f.guardT += dt; f.vx *= Math.exp(-10 * dt); f.stam -= 6 * dt;
+      this.faceNear(f); f.setAnim('idle'); f.guardT += dt; f.vx *= Math.exp(-10 * dt); f.stam -= 6 * dt;
       if (f.grabT > 0) {
         f.tele = 1; f.teleLeft = f.grabT; f.grabT -= dt;
         if (f.grabT <= 0) {
@@ -521,16 +521,16 @@ class Match {
       if (f.lock > 0) {
         const dir = I.dir; if (dir) f.face = dir; const tv = dir * sp * .6; f.vx += clamp(tv - f.vx, -3200 * dt, 3200 * dt); f.setAnim(Math.abs(f.vx) > 30 ? 'run' : 'idle');
       }
-      else if (I.guard && f.ground && f.stam > 8 && f.guardLock <= 0) { f.state = 'guard'; f.t = 0; f.guardT = 0; f.gBlk = false; }
-      else if ((I.special || (f.ai && this.ultAI(f))) && f.gauge >= 100) this.startUlt(f);
+      else if (I.guard && f.ground && f.stam > 8 && f.guardLock <= 0) { this.faceNear(f); f.state = 'guard'; f.t = 0; f.guardT = 0; f.gBlk = false; }
+      else if ((I.special || (f.ai && this.ultAI(f))) && f.gauge >= 100) { this.faceNear(f); this.startUlt(f); }
       else if (I.dash && f.dashCd <= 0 && (f.ground || !f.airDodged)) { if (!f.ground) { f.airDodged = true; f.adT = .22; this.text(f.x, f.top - 6, '공중회피', '#bff3ff', false); } f.state = 'dash'; f.t = 0; f.dashCd = .85; f.face = I.dir || f.face; this.puff(f.x, f.y, 4); play('move', .5, 1.3); }
-      else if (I.skill2 && f.cls.skill2 && f.skill2Cd <= 0) this.startSkill2(f);
-      else if (I.skill && f.skillCd <= 0) this.startSkill(f, I);
-      else if (f.held && (I.atk || (f.ai && this.itemAIWants(f)))) this.useItem(f);
-      else if (I.atk) this.startAttack(f, 0);
+      else if (I.skill2 && f.cls.skill2 && f.skill2Cd <= 0) { this.faceNear(f); this.startSkill2(f); }
+      else if (I.skill && f.skillCd <= 0) { this.faceNear(f); this.startSkill(f, I); }
+      else if (f.held && (I.atk || (f.ai && this.itemAIWants(f)))) { this.faceNear(f); this.useItem(f); }
+      else if (I.atk) { this.faceNear(f); this.startAttack(f, 0); }
       else {
         const dir = I.dir;
-        if (dir) f.face = dir;
+        if (dir) f.face = dir; else this.faceNear(f);
         const tv = dir * sp; const ac = f.ground ? 3200 : 1500;
         if (f.vx < tv) f.vx = Math.min(tv, f.vx + ac * dt); else if (f.vx > tv) f.vx = Math.max(tv, f.vx - ac * dt);
         if (I.jump && !f.ground && f.air2 && !I.down) { f.air2 = false; f.vy = -f.cls.jump * .85; this.puff(f.x, f.y - 10, 5, '#cfe'); if (f.isPlayer) play('move', .4, 1.2); }
@@ -773,6 +773,7 @@ class Match {
     this.items = this.items.filter((i) => !i.got && i.t < 25);
   }
   ultAI(f) { const t = this.nearestEnemy(f); return !!t && Math.abs(t.x - f.x) < 240 && Math.abs(t.y - f.y) < 120 && Math.random() < .03; }
+  faceNear(f) { const t = this.nearestEnemy(f); if (t && Math.abs(t.x - f.x) > 6) f.face = sgn(t.x - f.x); }
   itemAIWants(f) { const t = this.nearestEnemy(f); if (!t) return false; const d = Math.abs(t.x - f.x); return sgn(t.x - f.x) === f.face && d > 120 && d < 520 && Math.abs(t.y - f.y) < 120 && Math.random() < .05; }
   useItem(f) {
     const k = f.held; f.at = 0;
