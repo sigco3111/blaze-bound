@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b8';
-import { FxLayer } from './fxlayer.js?v=b8';
+import { SPRITE_META } from './meta.js?v=b9';
+import { FxLayer } from './fxlayer.js?v=b9';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -104,13 +104,13 @@ CLASSES.champion = {
   skill: { name: '돌진 연타', cd: 6 }, skill2: { name: '기합', cd: 10 },
 };
 CLASSES.warrior = {
-  name: '전사', desc: '검 한 자루의 균형형. 회전 베기와 도약 내려베기로 싸운다.', hp: 1050, speed: 310, jump: 900,
+  name: '전사', desc: '검 한 자루의 균형형. 회전 베기와 도약베기로 싸운다.', hp: 1050, speed: 310, jump: 900,
   stats: { 체력: 4, 공격: 3, 속도: 3, 사거리: 3 }, kiter: false,
   atk: [
     { a: 'atk1', f: [2, 2], dmg: 28, reach: 105, kb: [260, -90], stun: .3, lunge: 130, rate: .05, wind: .10 },
     { a: 'atk2', f: [2, 3], dmg: 40, reach: 130, kb: [480, -220], stun: .4, lunge: 170, rate: .055, wind: .24, heavy: true },
   ],
-  skill: { name: '회전 베기', cd: 6.5 }, skill2: { name: '도약 내려베기', cd: 9 },
+  skill: { name: '회전 베기', cd: 6.5 }, skill2: { name: '도약베기', cd: 9 },
 };
 const CLASS_IDS = Object.keys(CLASSES);
 
