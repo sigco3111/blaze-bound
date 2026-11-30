@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b30';
-import { FxLayer } from './fxlayer.js?v=b30';
+import { SPRITE_META } from './meta.js?v=b31';
+import { FxLayer } from './fxlayer.js?v=b31';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -154,7 +154,7 @@ const ctrlP1 = { left: 0, right: 0, jump: 0, down: 0, atk: 0, skill: 0, skill2: 
 const KEYMAP = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump',
   KeyS: 'down', ArrowDown: 'down', KeyJ: 'atk', KeyZ: 'atk', KeyK: 'skill', KeyX: 'skill', KeyL: 'guard', KeyC: 'guard',
-  KeyI: 'skill2', KeyB: 'skill2', KeyO: 'special', KeyN: 'special',
+  KeyE: 'grab', KeyI: 'skill2', KeyB: 'skill2', KeyO: 'special', KeyN: 'special',
 };
 function setAct(act, v) {
   if (v && !ctrlP1[act]) ctrlP1.pressed[act] = true;
@@ -245,6 +245,9 @@ const ULT = {
   mage: { n: '대폭발', r: 420, dmg: 75, kb: [700, -480] }, assassin: { n: '섬광 돌진', r: 340, dmg: 78, kb: [600, -300], dash: 220, fx: 'thrust' },
   king: { n: '왕의 심판', r: 300, both: 1, dmg: 75, kb: [800, -420] }, warlock: { n: '암흑 폭풍', r: 420, both: 1, dmg: 72, kb: [700, -460] },
   champion: { n: '투사의 일격', r: 270, both: 1, dmg: 72, kb: [820, -300] }, warrior: { n: '대지 가르기', r: 310, both: 1, dmg: 72, kb: [760, -400] },
+};
+const AUX_HELP = {
+  knight: '정면 방어 후 방패 강타', swordsman: '0.55초 안에 정면 근접을 받아 반격', spearman: '긴 사거리 전방 찌르기', brawler: '전방 돌진 · 가드 무시 잡기', mage: '앞쪽에 지속 화염 장판', assassin: '무적 후퇴 · 다음 반격 강화', king: '전방 강한 내려찍기', warlock: '적에게서 멀리 순간이동', champion: '이동속도 증가 3초 · 주변 밀기', warrior: '도약 후 착지 충격파'
 };
 const MUD = [[300, 500], [780, 980]];
 const GLADE = [600, 760];
@@ -493,7 +496,7 @@ class Match {
   // --- 전투원 ---
   updateFighter(f, dt, active) {
     f.t += dt; f.at += dt; if (f.flash > 0) f.flash -= dt; if (f.ground) f.airDodged = false; if (f.adT > 0) f.adT -= dt; if (f.buffT > 0) f.buffT -= dt; if (f.muddy > 0) f.muddy -= dt; if (f.defT > 0) f.defT -= dt; if (f.spdT > 0) f.spdT -= dt; if (f.inv > 0) f.inv -= dt; if (f.skillCd > 0) f.skillCd -= dt; if (f.dashCd > 0) f.dashCd -= dt; if (f.staDelay > 0) f.staDelay -= dt; if (f.tired > 0) f.tired -= dt; if (!f.dead && f.state !== 'atk' && f.staDelay <= 0 && f.sta < 100) f.sta = Math.min(100, f.sta + (f.tired > 0 ? 15 : 28) * dt);
-    if (f.skill2Cd > 0) f.skill2Cd -= dt; if (f.cnt > 0) { f.cnt -= dt; if (f.cnt <= 0) f.cntMul = 1; } if (f.expose > 0) f.expose -= dt; if (f.lock > 0) f.lock -= dt; if (f.guardLock > 0) f.guardLock -= dt;
+    if (f.auxMsgT > 0) f.auxMsgT -= dt; if (f.skill2Cd > 0) f.skill2Cd -= dt; if (f.cnt > 0) { f.cnt -= dt; if (f.cnt <= 0) f.cntMul = 1; } if (f.expose > 0) f.expose -= dt; if (f.lock > 0) f.lock -= dt; if (f.guardLock > 0) f.guardLock -= dt;
     f.tele = 0; if (f.useCnt > 1 && f.state !== 'atk' && f.state !== 'skill') f.useCnt = 1;
     if (f.dropT > 0) f.dropT -= dt;
     if (!f.dead && f.state !== 'guard' && f.stam < f.stamMax) f.stam = Math.min(f.stamMax, f.stam + 14 * dt);
@@ -520,13 +523,14 @@ class Match {
             f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .15;
           } else { this.text(f.x, f.top - 10, '헛잡기', '#aab', false); f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .5; }
         }
-      } else if (I.atk && f.guardT > .08 && f.ground) f.grabT = .22;
+      } else if ((I.grab || ((I.atk || f.bufAtk > 0) && f.guardT > .08)) && f.ground) this.startGrab(f);
       if ((!I.guard && !(f.grabT > 0)) || f.stam <= 0) { f.grabT = 0; if (f.guardT < .5 && !f.gBlk) f.guardLock = .25; f.state = 'idle'; f.t = 0; f.guardT = 0; }
     } else {
       // idle / run / air
       if (f.lock > 0) {
         const dir = I.dir; if (dir) f.face = dir; const tv = dir * sp * .6; f.vx += clamp(tv - f.vx, -3200 * dt, 3200 * dt); f.setAnim(Math.abs(f.vx) > 30 ? 'run' : 'idle');
       }
+      else if (I.grab && f.ground && f.guardLock <= 0) this.startGrab(f);
       else if (I.guard && f.ground && f.stam > 8 && f.guardLock <= 0) { this.faceNear(f); f.state = 'guard'; f.t = 0; f.guardT = 0; f.gBlk = false; }
       else if ((I.special || (f.ai && this.ultAI(f))) && f.gauge >= 100) { this.faceNear(f); this.startUlt(f); }
       else if (I.skill2 && f.cls.skill2 && f.skill2Cd <= 0) { this.faceNear(f); this.startSkill2(f); }
@@ -539,7 +543,8 @@ class Match {
         const tv = dir * sp; const ac = f.ground ? (ICE ? 1500 : 3200) : 1500;
         if (f.vx < tv) f.vx = Math.min(tv, f.vx + ac * dt); else if (f.vx > tv) f.vx = Math.max(tv, f.vx - ac * dt);
         if (I.jump && !f.ground && f.air2 && !I.down) { f.air2 = false; f.vy = -f.cls.jump * .85; this.puff(f.x, f.y - 10, 5, '#cfe'); if (f.isPlayer) play('move', .4, 1.2); }
-        if (I.jump && f.ground) {
+        if (I.down && f.ground && f.y < GROUND - 6) { f.dropT = .25; f.ground = false; f.y += 4; f.vy = Math.max(80, f.vy); }
+        if (I.jump && f.ground && !I.down) {
           if (I.down) { f.dropT = .25; f.ground = false; f.y += 4; } else { f.vy = -f.cls.jump; f.ground = false; this.puff(f.x, f.y, 4); if (f.isPlayer) play('move', .35); }
         }
         if (!f.ground) f.setAnim(f.vy < 0 ? 'jump' : 'fall'); else f.setAnim(Math.abs(f.vx) > 30 ? 'run' : 'idle');
@@ -571,10 +576,14 @@ class Match {
     if (!active || f.dead) return I;
     if (f.ai) { this.runAI(f, dt, I); return I; }
     const c = f.ctrl;
-    I.dir = (c.right ? 1 : 0) - (c.left ? 1 : 0); I.down = c.down; I.guard = c.guard;
-    I.jump = c.pressed.jump; I.atk = c.pressed.atk; I.skill = c.pressed.skill; I.skill2 = c.pressed.skill2; I.dash = 0; I.special = c.pressed.special;
+    I.dir = (c.right ? 1 : 0) - (c.left ? 1 : 0); I.down = c.down || c.pressed.down; I.guard = c.guard;
+    I.grab = c.pressed.grab; I.jump = c.pressed.jump; I.atk = c.pressed.atk; I.skill = c.pressed.skill; I.skill2 = c.pressed.skill2; I.dash = 0; I.special = c.pressed.special;
     if (c.pressed.atk) f.bufAtk = .18; if (f.bufAtk > 0) { f.bufAtk -= dt; if (f.state === 'atk') { I.atk = true; } }
     return I;
+  }
+  startGrab(f) {
+    if (f.tired > 0 || f.sta < 13) { if (!(f.tired > 0)) { f.tired = .9; this.text(f.x, f.top - 12, '지침!', '#ffb04a', true); } return; }
+    this.faceNear(f); f.sta -= 13; f.staDelay = .5; f.bufAtk = 0; f.state = 'guard'; f.t = 0; f.guardT = .4; f.grabT = .22;
   }
   startAttack(f, idx) {
     const cls = f.cls, a = cls.atk[idx % cls.atk.length];
@@ -678,6 +687,7 @@ class Match {
     if (t >= sk.dur) { f.state = 'idle'; f.t = 0; f.sk = null; f.armor = false; }
   }
   startSkill2(f) {
+    f.auxMsgT = 2.2; this.text(f.x, f.top - 12, f.cls.skill2.name + '!', '#bff3ff', true); this.fx.add({ k: 'shield', x: f.x / 2, y: (f.y - f.hh * .5) / 2 });
     f.skill2Cd = f.cls.skill2.cd * (1 - (f.mods.cdr || 0)); f.atkSerial++;
     const id = f.cid === 'swordsman' ? 'iai' : f.cid + '2', wu = { knight2: 0, spearman2: .38, brawler2: .36, mage2: .3, assassin2: 0, king2: .4, warlock2: 0, champion2: .35, warrior2: .35 }[id] || 0;
     if (f.cnt > 0 && f.useCnt <= 1 && id !== 'iai' && id !== 'knight2' && id !== 'assassin2') { f.useCnt = f.cntMul; f.cnt = 0; f.cntMul = 1; }
@@ -1201,18 +1211,18 @@ class Match {
     if (!isTouch() && keyHelp) {
       ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 298, H - 116, 282, 100);
       ctx.textAlign = 'left'; ctx.font = '14px Galmuri11, sans-serif'; ctx.fillStyle = '#eee';
-      ['A D / ← → 이동  W / ↑ / Space 점프', 'S + W 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'L + J 잡기  T AI 위임  H 가이드 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
+      ['A D / ← → 이동  W / ↑ / Space 점프', 'S 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'E 잡기 (L + J 가능)  T AI 위임  H 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
     }
     if (!isTouch() && !keyHelp) { ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 148, H - 40, 132, 24); ctx.fillStyle = '#eee'; ctx.textAlign = 'left'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[H 가이드 보기]', W - 140, H - 23); }
     // 플레이어 하단
     const p = this.player;
     if (p) {
       const x = isTouch() ? 170 : 24, y = H - 48; ctx.textAlign = 'left';
-      ctx.font = '16px Galmuri11, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y - 16, 330, 50); ctx.fillStyle = p.tired > 0 ? (Math.floor(this.time * 10) % 2 ? '#ff5a5a' : '#8a2a2a') : '#ffd34a'; ctx.fillRect(x + 6, y - 8, 120 * clamp(p.sta, 0, 100) / 100, 6); ctx.strokeStyle = '#653'; ctx.strokeRect(x + 6, y - 8, 120, 6); ctx.fillStyle = '#ccc'; ctx.font = '12px Galmuri11, sans-serif'; ctx.fillText(p.tired > 0 ? '지구력 (지침!)' : '지구력', x + 134, y - 3); ctx.font = '16px Galmuri11, sans-serif';
+      ctx.font = '16px Galmuri11, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y - 38, 370, 72); ctx.fillStyle = '#bff3ff'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[I] ' + AUX_HELP[p.cid], x + 6, y - 23); ctx.fillStyle = p.tired > 0 ? (Math.floor(this.time * 10) % 2 ? '#ff5a5a' : '#8a2a2a') : '#ffd34a'; ctx.fillRect(x + 6, y - 8, 120 * clamp(p.sta, 0, 100) / 100, 6); ctx.strokeStyle = '#653'; ctx.strokeRect(x + 6, y - 8, 120, 6); ctx.fillStyle = '#ccc'; ctx.font = '12px Galmuri11, sans-serif'; ctx.fillText(p.tired > 0 ? '지구력 (지침!)' : '지구력', x + 134, y - 3); ctx.font = '16px Galmuri11, sans-serif';
       ctx.fillStyle = '#9bd4ff'; ctx.fillRect(x + 6, y + 6, 120 * p.stam / p.stamMax, 6); ctx.strokeStyle = '#345'; ctx.strokeRect(x + 6, y + 6, 120, 6);
       const cd = p.skillCd > 0; ctx.fillStyle = cd ? '#888' : '#ffe27a'; ctx.fillText(`${p.cls.skill.name} ${cd ? p.skillCd.toFixed(1) + 's' : '준비'}`, x + 140, y + 12);
       ctx.fillStyle = '#ccc'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('가드 게이지', x + 6, y + 28);
-      if (p.cls.skill2) { const c2 = p.skill2Cd > 0; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillStyle = c2 ? '#888' : '#bff3ff'; ctx.fillText(`[I] ${p.cls.skill2.name} ${c2 ? p.skill2Cd.toFixed(1) + 's' : '준비'}`, x + 140, y + 28); }
+      if (p.cls.skill2) { const c2 = p.skill2Cd > 0; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillStyle = c2 ? '#888' : '#bff3ff'; ctx.fillText(`[I] ${p.cls.skill2.name} ${p.auxMsgT > 0 ? '발동!' : c2 ? p.skill2Cd.toFixed(1) + 's' : '사용 가능'}`, x + 140, y + 28); }
     }
     if (this.phase === 'intro' || this.msgT > 0 || this.phase === 'roundEnd' || this.over) {
       let m = this.msg; if (this.over && this.resultShown) { m = ''; } else if (this.over) m = this.tie ? '무승부' : (this.win ? '승리!' : '패배...');
