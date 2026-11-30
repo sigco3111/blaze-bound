@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b18';
-import { FxLayer } from './fxlayer.js?v=b18';
+import { SPRITE_META } from './meta.js?v=b19';
+import { FxLayer } from './fxlayer.js?v=b19';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -426,7 +426,7 @@ class Match {
   update(dt) {
     this.phaseT += dt;
     if (this.zoomT > 0) this.zoomT -= dt;
-    if (this.hitstop > 0) { this.hitstop -= dt; this.fx.update(0); if (this.hitstop <= 0) this.hsT = null; return; }
+    if (this.hitstop > 0) { this.hitstop -= dt; if (this.cfg.rule === 'kill' && this.phase === 'fight' && !this.over) { this.timeLeft -= dt; if (this.timeLeft <= 0) this.endMatchKill(); } this.fx.update(0); if (this.hitstop <= 0) this.hsT = null; return; }
     this.time += dt;
     if (this.phase === 'intro') { if (this.phaseT > 1.4) { this.phase = 'fight'; this.phaseT = 0; this.msg = '시작!'; this.msgT = .7; } }
     const active = this.phase === 'fight';
