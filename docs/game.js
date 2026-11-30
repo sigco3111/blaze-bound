@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b16';
-import { FxLayer } from './fxlayer.js?v=b16';
+import { SPRITE_META } from './meta.js?v=b17';
+import { FxLayer } from './fxlayer.js?v=b17';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -1022,6 +1022,7 @@ class Match {
     if (ai.grabT > 0) { ai.grabT -= dt; I.guard = 1; I.dir = 0; if (f.state === 'guard' && f.guardT > .1 && !(f.grabT > 0)) I.atk = 1; }
     else if (L >= 1 && f.ground && f.state === 'idle' && ad < 80 && !t.dead && t.ground && (t.state === 'idle' || t.state === 'guard') && !(ai.grabCd > 0) && Math.random() < .012 * (L + 1)) { ai.grabT = .6; ai.grabCd = 4; }
     if (ai.grabCd > 0) ai.grabCd -= dt;
+    if (this.vents && L >= 1) for (const v of this.vents) if (v.t < 1.35 && Math.abs(f.x - v.x) < 110 && f.state === 'idle') { I.dir = sgn(f.x - v.x) || 1; if (Math.abs(f.x - v.x) < 60) I.dash = ai.react ? I.dash : 1; }
     if (ai.wantDash) { I.dash = 1; I.dir = -sgn(dx) || 1; ai.wantDash = 0; }
     if (ai.wantGuard) { I.guard = 1; f.face = sgn(dx); if (f.state === 'guard') { ai.guardHold = (ai.guardHold || 0) + dt; } }
     if (f.state === 'guard') { I.guard = (ai.guardHold = (ai.guardHold || 0) + dt) < .6 ? 1 : 0; if (!I.guard) ai.guardHold = 0; }
