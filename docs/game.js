@@ -27,8 +27,8 @@ const CLASSES = {
     name: '기사', desc: '단단하고 묵직한 근접. 방패 돌진은 맞아도 밀리지 않는다.', hp: 1250, speed: 290, jump: 880,
     stats: { 체력: 5, 공격: 3, 속도: 2, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [3, 5], dmg: 38, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056 },
-      { a: 'atk2', f: [4, 6], dmg: 51, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06 },
+      { a: 'atk1', f: [3, 5], dmg: 38, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056, wind: .20 },
+      { a: 'atk2', f: [4, 6], dmg: 51, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06, wind: .26 },
     ],
     skill: { name: '방패 돌진', cd: 6.5 }, skill2: { name: '방패 자세', cd: 9 },
   },
@@ -48,7 +48,7 @@ const CLASSES = {
     atk: [
       { a: 'atk1', f: [3, 3], dmg: 15, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
       { a: 'atk2', f: [3, 3], dmg: 17, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
-      { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
+      { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058, wind: .16, heavy: true },
     ],
     skill: { name: '창 투척', cd: 5.5 }, skill2: { name: '장창 찌르기', cd: 6 },
   },
@@ -56,7 +56,7 @@ const CLASSES = {
     name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1000, speed: 360, jump: 920,
     stats: { 체력: 4, 공격: 4, 속도: 5, 사거리: 1 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 5], dmg: 26, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
+      { a: 'atk1', f: [4, 5], dmg: 26, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048, wind: .07 },
       { a: 'atk2', f: [4, 5], dmg: 40, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
     skill: { name: '승천권', cd: 7 }, skill2: { name: '잡기', cd: 9 },
@@ -64,16 +64,16 @@ const CLASSES = {
   mage: {
     name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 880, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-    atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true }],
+    atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true, wind: .10 }],
     skill: { name: '화염구', cd: 6 }, skill2: { name: '화염 장판', cd: 10 },
   },
   assassin: {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05 },
-      { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05 },
-      { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
+      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .07 },
+      { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05, wind: .07 },
+      { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055, wind: .20, heavy: true },
     ],
     skill: { name: '그림자 이동', cd: 5.5 }, skill2: { name: '연막 후퇴', cd: 8 },
   },
