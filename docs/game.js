@@ -323,13 +323,16 @@ class Match {
     this.text(px + rnd(-14, 14), t.top - 4, String(Math.round(dmg)), a && a.isPlayer ? '#fff7a8' : '#ffb0b0', dmg > 35);
     this.spark(px, py, dir, dmg > 35);
     if (!t.armor) {
-      t.state = 'hit'; t.t = 0; t.stun = stun; this.cancelSkill(t); t.vx = dir * kb[0]; t.vy = kb[1]; if (kb[1] < -150) t.ground = false;
+      const km = 1 + (1 - clamp(t.hp / t.maxhp, 0, 1)) * .7; // 체력이 줄수록 더 멀리 날아감(최대 1.7배)
+      t.state = 'hit'; t.t = 0; t.stun = stun; this.cancelSkill(t); t.vx = clamp(dir * kb[0] * km, -1100, 1100); t.vy = kb[1] < 0 ? kb[1] * Math.pow(km, .7) : kb[1]; if (kb[1] < -150) t.ground = false; t.bounced = 0;
     }
-    this.hitstop = Math.max(this.hitstop, dmg > 35 ? .07 : .04); this.shake = Math.max(this.shake, dmg > 35 ? 8 : 3);
+    { const hs = clamp(.045 + dmg * .0018, .05, .14); this.hitstop = Math.max(this.hitstop, hs); this.hsT = t; this.shake = Math.max(this.shake, dmg > 35 ? 8 : 3);
+      if (dmg > 35 || (a && a.isPlayer && dmg > 24) || t.isPlayer && dmg > 24) { this.zoomT = .2; this.zx = px; this.zy = py; } }
     if (a) { a.dmgDealt += dmg; t.lastHitBy = a; }
     this.afterHit(t, a, dmg);
     return true;
   }
+  bounceFx(x, y, dir) { this.fx.add({ k: 'blunt', x: x / 2, y: y / 2, flip: dir < 0 }); play('hitH', .7, 1.2); this.shake = Math.max(this.shake, 5); this.hitstop = Math.max(this.hitstop, .05); this.text(x, y - 30, '튕김!', '#ffd36b', false); }
   onDodge(t, a, o) {
     t.dodgedAt = this.time; t.cnt = 1.1; t.cntMul = 1.35; t.lock = 0;
     if (!o.proj) a.expose = .9;
@@ -352,7 +355,8 @@ class Match {
   // --- 업데이트 ---
   update(dt) {
     this.phaseT += dt;
-    if (this.hitstop > 0) { this.hitstop -= dt; this.fx.update(0); return; }
+    if (this.zoomT > 0) this.zoomT -= dt;
+    if (this.hitstop > 0) { this.hitstop -= dt; this.fx.update(0); if (this.hitstop <= 0) this.hsT = null; return; }
     this.time += dt;
     if (this.phase === 'intro') { if (this.phaseT > 1.4) { this.phase = 'fight'; this.phaseT = 0; this.msg = '시작!'; this.msgT = .7; } }
     const active = this.phase === 'fight';
@@ -470,6 +474,11 @@ class Match {
     if (f.state === 'dash') f.vy = 0; else f.vy += GRAV * dt;
     if (f.state === 'skill' && f.sk && f.sk.noGrav) f.vy = 0;
     const py = f.y; f.x += f.vx * dt; f.y += f.vy * dt;
+    if (f.state === 'hit' && !f.dead) { // 날아가는 중 벽·발판 아래에 부딪히면 튕김(추가 피해 없음)
+      const bw = (f.x < WALL_L && f.vx < -350) || (f.x > WALL_R && f.vx > 350);
+      if (bw) { f.x = clamp(f.x, WALL_L, WALL_R); f.vx = -f.vx * .55; f.vy = Math.min(f.vy, 0) - 90; f.stun += .1; this.bounceFx(f.x, f.y - f.hh * .5, f.vx > 0 ? 1 : -1); }
+      else if (f.vy < -250) for (const p of PLATFORMS) if (f.x > p.x && f.x < p.x + p.w && py > p.y + 22 && f.y <= p.y + 22) { f.y = p.y + 24; f.vy = -f.vy * .35; f.stun += .08; this.bounceFx(f.x, f.y - f.hh, 0); break; }
+    }
     f.x = clamp(f.x, WALL_L, WALL_R);
     let landed = false;
     if (f.y >= GROUND) { f.y = GROUND; landed = true; }
@@ -859,6 +868,7 @@ class Match {
   draw(ctx) {
     ctx.save();
     const sh = this.shake; if (sh > 0) ctx.translate(rnd(-sh, sh), rnd(-sh, sh));
+    if (this.zoomT > 0) { const z = 1 + .05 * Math.sin(Math.PI * clamp(this.zoomT / .2, 0, 1)); ctx.translate(this.zx, this.zy); ctx.scale(z, z); ctx.translate(-this.zx, -this.zy); }
     const bg = IMG['bg/' + this.map];
     if (bg && bg.width) { const sc = W / bg.width; const bh = bg.height * sc; ctx.drawImage(bg, 0, -(bh - H) * .5 - 30, W, bh); } else { ctx.fillStyle = '#223'; ctx.fillRect(0, 0, W, H); }
     const pc = platColor(this.map);
@@ -944,7 +954,7 @@ class Match {
   }
   blit(ctx, f, anim, i, x, y, face, alpha = 1, tint, flash) {
     const img = IMG[f.cid + '/' + anim]; if (!img || !img.width) return; const m = f.meta;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y)); ctx.scale(face, 1); ctx.imageSmoothingEnabled = false;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x + (this.hitstop > 0 && this.hsT === f ? rnd(-3, 3) : 0)), Math.round(y)); ctx.scale(face, 1); ctx.imageSmoothingEnabled = false;
     if (flash) ctx.filter = 'brightness(1.2) saturate(1.2)'; else if (tint) ctx.filter = `drop-shadow(0 0 0 ${f.color}) hue-rotate(40deg)`;
     const k = S * f.sc; ctx.drawImage(img, i * m.fw, 0, m.fw, m.fh, -m.cx * k, -m.fy * k, m.fw * k, m.fh * k);
     ctx.restore();
