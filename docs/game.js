@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b6';
-import { FxLayer } from './fxlayer.js?v=b6';
+import { SPRITE_META } from './meta.js?v=b7';
+import { FxLayer } from './fxlayer.js?v=b7';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -79,18 +79,18 @@ const CLASSES = {
   },
 };
 CLASSES.king = {
-  name: '왕', desc: '대검과 왕홀의 중갑 근접. 호령으로 잠시 공격력을 끌어올린다.', hp: 1150, speed: 280, jump: 860,
+  name: '왕', desc: '대검과 왕홀의 중갑 근접. 호령으로 잠시 공격력을 끌어올린다.', hp: 1250, speed: 305, jump: 880,
   stats: { 체력: 4, 공격: 4, 속도: 2, 사거리: 3 }, kiter: false,
   atk: [
-    { a: 'atk1', f: [3, 3], dmg: 34, reach: 100, kb: [300, -100], stun: .34, lunge: 90, rate: .06, wind: .20 },
-    { a: 'atk2', f: [3, 5], dmg: 44, reach: 150, kb: [480, -200], stun: .42, lunge: 130, rate: .06, wind: .26, heavy: true },
+    { a: 'atk1', f: [3, 3], dmg: 40, reach: 110, kb: [300, -100], stun: .36, lunge: 120, rate: .055, wind: .16 },
+    { a: 'atk2', f: [3, 5], dmg: 52, reach: 160, kb: [480, -200], stun: .45, lunge: 150, rate: .055, wind: .24, heavy: true },
   ],
   skill: { name: '왕의 호령', cd: 9 }, skill2: { name: '내려찍기', cd: 7 },
 };
 CLASSES.warlock = {
-  name: '흑마법사', desc: '느리지만 큰 암흑탄과 폭발. 순간이동으로 거리를 벌린다.', hp: 840, speed: 290, jump: 900,
+  name: '흑마법사', desc: '느리지만 큰 암흑탄과 폭발. 순간이동으로 거리를 벌린다.', hp: 900, speed: 300, jump: 900,
   stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-  atk: [{ a: 'atk1', f: [8, 8], dmg: 26, reach: 0, kb: [150, -40], stun: .28, lunge: 0, rate: .05, bolt: true, pk: 'dbolt', ps: 520 }],
+  atk: [{ a: 'atk1', f: [8, 8], dmg: 32, reach: 0, kb: [150, -40], stun: .3, lunge: 0, rate: .04, bolt: true, pk: 'dbolt', ps: 520 }],
   skill: { name: '암흑 폭발', cd: 6 }, skill2: { name: '순간이동', cd: 8 },
 };
 CLASSES.champion = {
@@ -238,6 +238,8 @@ function play(group, vol = 1, rate = 1) {
 addEventListener('pointerdown', sfxInit, { once: true }); addEventListener('keydown', sfxInit, { once: true });
 
 // ---------- 유틸 ----------
+const ITEM_DEF = { heal: { n: '회복', c: '#5be08a', l: '+' }, speed: { n: '신속', c: '#ffd34a', l: '속' }, guard: { n: '방어', c: '#6ab0ff', l: '방' }, bomb: { n: '폭탄', c: '#ff7a4a', l: '폭', held: 1 }, beam: { n: '광선검', c: '#c69bff', l: '검', held: 1 } };
+const ITEM_KEYS = Object.keys(ITEM_DEF);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -271,7 +273,7 @@ class Fighter {
 // ---------- 매치 ----------
 class Match {
   constructor(cfg, fx) {
-    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = [];
+    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = []; this.items = []; this.itemT = 6;
     this.map = cfg.map; this.time = 0; this.hitstop = 0; this.shake = 0; this.over = false; this.phase = 'intro'; this.phaseT = 0;
     this.round = 1; this.wins = {}; this.msg = ''; this.msgT = 0; this.timeLeft = cfg.rule === 'kill' ? cfg.killTime : 0;
     this.scores = {};
@@ -321,7 +323,7 @@ class Match {
   hurt(t, a, dmg, kb, stun, o = {}) {
     if (t.dead) return false;
     if (t.inv > 0) { if (t.state === 'dash' && a && !(t.dodgedAt > this.time - .5)) this.onDodge(t, a, o); return false; }
-    dmg *= (a ? a.mods.dmg : 1) * (a && a.buffT > 0 ? 1.25 : 1) * (a && a.useCnt > 1 ? a.useCnt : 1) * (t.expose > 0 ? 1.3 : 1) * (1 - Math.min(.5, t.mods.def));
+    dmg *= (a ? a.mods.dmg : 1) * (a && a.buffT > 0 ? 1.25 : 1) * (a && a.useCnt > 1 ? a.useCnt : 1) * (t.expose > 0 ? 1.3 : 1) * (1 - Math.min(.5, t.mods.def)) * (t.defT > 0 ? .6 : 1);
     const dir = a ? sgn(t.x - a.x) : 1;
     const front = a && t.face === -dir;
     const px = t.x, py = t.y - t.hh * .55;
@@ -396,7 +398,7 @@ class Match {
     const active = this.phase === 'fight';
     for (const f of this.fighters) this.updateFighter(f, dt, active);
     this.separate(dt);
-    this.updateProj(dt); this.updateZones(dt);
+    this.updateProj(dt); this.updateZones(dt); if (active) this.updateItems(dt);
     this.fx.update(dt * 1000);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 0 : 900) * dt; }
     this.parts = this.parts.filter((p) => p.t < p.life);
@@ -458,7 +460,7 @@ class Match {
 
   // --- 전투원 ---
   updateFighter(f, dt, active) {
-    f.t += dt; f.at += dt; if (f.flash > 0) f.flash -= dt; if (f.ground) f.airDodged = false; if (f.adT > 0) f.adT -= dt; if (f.buffT > 0) f.buffT -= dt; if (f.spdT > 0) f.spdT -= dt; if (f.inv > 0) f.inv -= dt; if (f.skillCd > 0) f.skillCd -= dt; if (f.dashCd > 0) f.dashCd -= dt;
+    f.t += dt; f.at += dt; if (f.flash > 0) f.flash -= dt; if (f.ground) f.airDodged = false; if (f.adT > 0) f.adT -= dt; if (f.buffT > 0) f.buffT -= dt; if (f.defT > 0) f.defT -= dt; if (f.spdT > 0) f.spdT -= dt; if (f.inv > 0) f.inv -= dt; if (f.skillCd > 0) f.skillCd -= dt; if (f.dashCd > 0) f.dashCd -= dt;
     if (f.skill2Cd > 0) f.skill2Cd -= dt; if (f.cnt > 0) { f.cnt -= dt; if (f.cnt <= 0) f.cntMul = 1; } if (f.expose > 0) f.expose -= dt; if (f.lock > 0) f.lock -= dt; if (f.guardLock > 0) f.guardLock -= dt;
     f.tele = 0; if (f.useCnt > 1 && f.state !== 'atk' && f.state !== 'skill') f.useCnt = 1;
     if (f.dropT > 0) f.dropT -= dt;
@@ -501,6 +503,7 @@ class Match {
       else if (I.dash && f.dashCd <= 0 && (f.ground || !f.airDodged)) { if (!f.ground) { f.airDodged = true; f.adT = .22; this.text(f.x, f.top - 6, '공중회피', '#bff3ff', false); } f.state = 'dash'; f.t = 0; f.dashCd = .85; f.face = I.dir || f.face; this.puff(f.x, f.y, 4); play('move', .5, 1.3); }
       else if (I.skill2 && f.cls.skill2 && f.skill2Cd <= 0) this.startSkill2(f);
       else if (I.skill && f.skillCd <= 0) this.startSkill(f, I);
+      else if (f.held && (I.atk || (f.ai && this.itemAIWants(f)))) this.useItem(f);
       else if (I.atk) this.startAttack(f, 0);
       else {
         const dir = I.dir;
@@ -724,6 +727,36 @@ class Match {
       if (ahead.length && !online) { const t = ahead.reduce((a, b) => (Math.abs(a.x - f.x) < Math.abs(b.x - f.x) ? a : b)); const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); }
     }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
+  updateItems(dt) {
+    this.itemT -= dt;
+    if (this.itemT <= 0) { this.itemT = rnd(9, 13); if (this.items.length < 2) { const k = ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)]; this.items.push({ k, x: rnd(180, W - 180), y: -20, vy: 0, t: 0 }); } }
+    for (const it of this.items) {
+      it.t += dt; it.vy += 1400 * dt; it.y += it.vy * dt;
+      let gy = GROUND; for (const p of PLATFORMS) if (it.x > p.x && it.x < p.x + p.w && it.y >= p.y - 4 && it.y - it.vy * dt <= p.y + 4) gy = Math.min(gy, p.y);
+      if (it.y >= gy) { it.y = gy; it.vy = 0; }
+      for (const f of this.fighters) {
+        if (f.dead || it.got) continue;
+        if (Math.abs(f.x - it.x) < 38 && Math.abs(f.y - it.y) < 60) {
+          const d = ITEM_DEF[it.k]; if (d.held && f.held) continue; it.got = true; play('perfect', .6, 1.5);
+          this.text(f.x, f.top - 14, d.n + '!', d.c, true);
+          if (it.k === 'heal') f.hp = Math.min(f.maxhp, f.hp + f.maxhp * .2);
+          else if (it.k === 'speed') f.spdT = 6;
+          else if (it.k === 'guard') f.defT = 8;
+          else { f.held = it.k; f.heldN = it.k === 'beam' ? 3 : 1; }
+          this.fx.add({ k: 'heal', x: f.x / 2, y: f.y / 2 });
+        }
+      }
+    }
+    this.items = this.items.filter((i) => !i.got && i.t < 25);
+  }
+  itemAIWants(f) { const t = this.nearestEnemy(f); if (!t) return false; const d = Math.abs(t.x - f.x); return sgn(t.x - f.x) === f.face && d > 120 && d < 520 && Math.abs(t.y - f.y) < 120 && Math.random() < .05; }
+  useItem(f) {
+    const k = f.held; f.at = 0;
+    f.state = 'atk'; f.state = 'idle';
+    if (k === 'bomb') this.fireProj(f, { kind: 'fire', speed: 560, dmg: 34, kb: [460, -300], stun: .5, life: 1.1, r: 16, boom: 100, x: f.x + f.face * 50, y: f.y - f.hh * .6 });
+    else this.fireProj(f, { kind: 'wave', speed: 900, dmg: 20, kb: [260, -80], stun: .3, life: .7, r: 20, pierce: true, x: f.x + f.face * 60, y: f.y - f.hh * .5 });
+    play('swing', .8, 1.1); f.heldN--; if (f.heldN <= 0) f.held = null; f.lock = Math.max(f.lock, .15);
+  }
   updateProj(dt) {
     for (const p of this.proj) {
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -965,6 +998,8 @@ class Match {
       if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
       else { const zi = this.zones.indexOf(z), fade = Math.min(1, (z.arm + z.life - z.t) / .6); if (fade > .05) for (let i = -1; i <= 1; i++) this.fx.follow('campfire', 'z' + zi + '_' + i, (z.x + i * z.w * .32) / 2, z.y / 2 + 6, false, {}); }
     }
+    for (const it of this.items) { const d = ITEM_DEF[it.k], b = Math.sin(it.t * 4) * 3; ctx.fillStyle = '#2a2230'; ctx.fillRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.strokeStyle = d.c; ctx.lineWidth = 3; ctx.strokeRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.fillStyle = d.c; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.l, it.x, it.y - 12 + b); }
+    for (const f of this.fighters) if (f.held && !f.dead) { const d = ITEM_DEF[f.held]; ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; const tx = d.n + (f.heldN > 1 ? ' x' + f.heldN : '') + ' [공격]'; ctx.strokeText(tx, f.x, f.top - 30); ctx.fillStyle = d.c; ctx.fillText(tx, f.x, f.top - 30); }
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
