@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b27';
-import { FxLayer } from './fxlayer.js?v=b27';
+import { SPRITE_META } from './meta.js?v=b28';
+import { FxLayer } from './fxlayer.js?v=b28';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -836,6 +836,8 @@ class Match {
     for (const p of this.proj) {
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.kind === 'fire') p.y += Math.sin(p.t * 14) * 0.5;
+      if (p.kind === 'dbolt') p.y += Math.cos(p.t * 20) * 130 * dt;
+      if (p.kind === 'dark') { const tg = this.enemiesOf(p.owner).filter((o) => sgn(o.x - p.x) === sgn(p.vx)).sort((u, w) => Math.abs(u.x - p.x) - Math.abs(w.x - p.x))[0]; if (tg) p.y += clamp((tg.y - tg.hh * .5) - p.y, -150 * dt, 150 * dt); if (Math.random() < .5) this.parts.push({ x: p.x - sgn(p.vx) * 14 + rnd(-6, 6), y: p.y + rnd(-10, 10), vx: rnd(-30, 30), vy: rnd(-40, 20), t: 0, life: .45, c: Math.random() < .5 ? '#b25cff' : '#6a1fb0', s: 5, soft: 1 }); }
       let boom = false;
       for (const o of this.fighters) {
         if (o.team === p.team || o.dead || p.hit.has(o.id)) continue; const b = o.box();
@@ -1168,8 +1170,9 @@ class Match {
     } else if (p.kind === 'spear') {
       const im = IMG.spear; if (im && im.width) ctx.drawImage(im, 0, 0, 60, 20, -50, -14, 120, 40);
       else { ctx.fillStyle = '#ddd'; ctx.fillRect(-40, -3, 80, 6); }
-    } else if (p.kind === 'bolt') { this.fx.follow('orb', pk, p.x / 2, p.y / 2 + 18, fl, { light: .9 });
-    } else if (p.kind === 'dbolt' || p.kind === 'dark') { this.fx.follow('orb', pk, p.x / 2, p.y / 2 + (p.kind === 'dark' ? 14 : 18), fl, { light: .9, palette: ['#07020f', '#2a0a4a', '#6a1fb0', '#b25cff', '#f0d0ff'], ...(p.kind === 'dark' ? { scale: 1.5 } : {}) });
+    } else if (p.kind === 'bolt') { this.fx.follow('orb', pk, p.x / 2, p.y / 2 + 18, fl, { light: .9, palette: ['#02101f', '#0a3a66', '#1f7fd0', '#6fd0ff', '#e8fbff'] });
+    } else if (p.kind === 'dbolt') { this.fx.follow('disc', pk, p.x / 2, p.y / 2, fl, { size: 7, palette: ['#12020a', '#3a0620', '#7a0f3a', '#c01a5a', '#ff4a8a', '#ffb0d0', '#ffffff'] });
+    } else if (p.kind === 'dark') { this.fx.follow('orb', pk, p.x / 2, p.y / 2 + 14, fl, { light: .9, palette: ['#07020f', '#2a0a4a', '#6a1fb0', '#b25cff', '#f0d0ff'], scale: 1.5 });
     } else if (p.kind === 'fire') { this.fx.follow('fireball', pk, p.x / 2, p.y / 2, fl, { radius: 6 });
     }
     ctx.restore();
