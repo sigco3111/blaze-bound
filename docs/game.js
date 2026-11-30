@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b19';
-import { FxLayer } from './fxlayer.js?v=b19';
+import { SPRITE_META } from './meta.js?v=b20';
+import { FxLayer } from './fxlayer.js?v=b20';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -280,7 +280,7 @@ class Fighter {
 // ---------- 매치 ----------
 class Match {
   constructor(cfg, fx) {
-    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; ICE = cfg.map === 'tundra'; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = []; this.items = []; this.itemT = 6; this.vents = []; this.ventT = 7; this.spBtn = document.querySelector('#touch [data-act=special]'); this.spOn = null;
+    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; ICE = cfg.map === 'tundra'; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = []; this.items = []; this.itemT = 6; this.vents = []; this.ventT = 7; this.wind = null; this.windT = 8; this.spBtn = document.querySelector('#touch [data-act=special]'); this.spOn = null;
     this.map = cfg.map; this.time = 0; this.hitstop = 0; this.shake = 0; this.over = false; this.phase = 'intro'; this.phaseT = 0;
     this.round = 1; this.wins = {}; this.msg = ''; this.msgT = 0; this.timeLeft = cfg.rule === 'kill' ? cfg.killTime : 0;
     this.scores = {};
@@ -432,7 +432,7 @@ class Match {
     const active = this.phase === 'fight';
     for (const f of this.fighters) this.updateFighter(f, dt, active);
     this.separate(dt);
-    this.updateProj(dt); this.updateZones(dt); if (active) { this.updateItems(dt); this.updateVents(dt); } if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
+    this.updateProj(dt); this.updateZones(dt); if (active) { this.updateItems(dt); this.updateVents(dt); this.updateWind(dt); } if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
     this.fx.update(dt * 1000);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 0 : 900) * dt; }
     this.parts = this.parts.filter((p) => p.t < p.life);
@@ -543,7 +543,7 @@ class Match {
       else {
         const dir = I.dir;
         if (dir) f.face = dir; else this.faceNear(f);
-        const tv = dir * sp; const ac = f.ground ? (ICE ? 1100 : 3200) : 1500;
+        const tv = dir * sp; const ac = f.ground ? (ICE ? 1500 : 3200) : 1500;
         if (f.vx < tv) f.vx = Math.min(tv, f.vx + ac * dt); else if (f.vx > tv) f.vx = Math.max(tv, f.vx - ac * dt);
         if (I.jump && !f.ground && f.air2 && !I.down) { f.air2 = false; f.vy = -f.cls.jump * .85; this.puff(f.x, f.y - 10, 5, '#cfe'); if (f.isPlayer) play('move', .4, 1.2); }
         if (I.jump && f.ground) {
@@ -554,7 +554,7 @@ class Match {
     }
     // 물리
     if (!['dash', 'guard'].includes(f.state) || f.dead) {
-      if (f.state !== 'idle' || f.dead) { f.vx *= Math.exp(-(f.ground ? (ICE ? 2.4 : 7) : 1.2) * dt); }
+      if (f.state !== 'idle' || f.dead) { f.vx *= Math.exp(-(f.ground ? (ICE ? 3.4 : 7) : 1.2) * dt); }
     }
     if (f.state === 'dash') f.vy = 0; else f.vy += GRAV * dt;
     if (f.state === 'skill' && f.sk && f.sk.noGrav) f.vy = 0;
@@ -762,6 +762,16 @@ class Match {
       if (ahead.length && !online) { const t = ahead.reduce((a, b) => (Math.abs(a.x - f.x) < Math.abs(b.x - f.x) ? a : b)); const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); }
     }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
+  updateWind(dt) {
+    if (this.cfg.map !== 'mesa') return;
+    this.windT -= dt;
+    if (!this.wind && this.windT <= 0) { this.wind = { dir: Math.random() < .5 ? -1 : 1, t: 0 }; this.text(W / 2, 140, this.wind.dir > 0 ? '모래바람 →' : '← 모래바람', '#ffd9a0', true); }
+    if (this.wind) {
+      const w = this.wind; w.t += dt;
+      if (w.t > 1.2 && w.t < 4.2) for (const f of this.fighters) if (!f.dead && f.state !== 'dash' && !(f.state === 'skill' && f.sk && f.sk.id === 'ult')) f.x = clamp(f.x + w.dir * 110 * dt, WALL_L + 10, WALL_R - 10);
+      if (w.t > 4.4) { this.wind = null; this.windT = rnd(10, 15); }
+    }
+  }
   updateVents(dt) {
     if (this.cfg.map === 'tundra' && !this.iceMsg) { this.iceMsg = 1; this.text(W / 2, 140, '빙판! 미끄러움', '#9fe3ff', true); }
     if (this.cfg.map !== 'kiln') return;
@@ -1053,6 +1063,7 @@ class Match {
       if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
       else { const zi = this.zones.indexOf(z), fade = Math.min(1, (z.arm + z.life - z.t) / .6); if (fade > .05) for (let i = -1; i <= 1; i++) this.fx.follow('campfire', 'z' + zi + '_' + i, (z.x + i * z.w * .32) / 2, z.y / 2 + 6, false, {}); }
     }
+    if (this.wind) { const w = this.wind, on = w.t > 1.2 && w.t < 4.2; ctx.strokeStyle = on ? 'rgba(255,235,190,.85)' : 'rgba(255,235,190,.4)'; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const yy = 90 + ((i * 97) % 480), xx = (((i * 211 + w.t * (on ? 900 : 200) * w.dir) % W) + W) % W; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + w.dir * (on ? 70 : 30), yy); ctx.stroke(); } }
     for (const v of this.vents) {
       if (v.t < 1.4) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(v.x - 55, 0, 110, GROUND); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,' + (.06 + .1 * Math.abs(Math.sin(v.t * 8))) + ')'; ctx.fillRect(v.x - 55, 0, 110, GROUND); }
       else for (let i = 0; i < 5; i++) this.fx.follow('campfire', 'v' + this.vents.indexOf(v) + '_' + i, v.x / 2, (GROUND - i * 110) / 2, false, {});
