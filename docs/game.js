@@ -30,7 +30,7 @@ const CLASSES = {
       { a: 'atk1', f: [3, 5], dmg: 38, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056 },
       { a: 'atk2', f: [4, 6], dmg: 51, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06 },
     ],
-    skill: { name: '방패 돌진', cd: 6.5 },
+    skill: { name: '방패 돌진', cd: 6.5 }, skill2: { name: '방패 자세', cd: 9 },
   },
   swordsman: {
     name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 950, speed: 330, jump: 900,
@@ -50,7 +50,7 @@ const CLASSES = {
       { a: 'atk2', f: [3, 3], dmg: 17, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
       { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
     ],
-    skill: { name: '창 투척', cd: 5.5 },
+    skill: { name: '창 투척', cd: 5.5 }, skill2: { name: '장창 찌르기', cd: 6 },
   },
   brawler: {
     name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1000, speed: 360, jump: 920,
@@ -59,13 +59,13 @@ const CLASSES = {
       { a: 'atk1', f: [4, 5], dmg: 26, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
       { a: 'atk2', f: [4, 5], dmg: 40, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
-    skill: { name: '승천권', cd: 7 },
+    skill: { name: '승천권', cd: 7 }, skill2: { name: '잡기', cd: 9 },
   },
   mage: {
     name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 880, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
     atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true }],
-    skill: { name: '화염구', cd: 6 },
+    skill: { name: '화염구', cd: 6 }, skill2: { name: '화염 장판', cd: 10 },
   },
   assassin: {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
@@ -75,7 +75,7 @@ const CLASSES = {
       { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05 },
       { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
     ],
-    skill: { name: '그림자 이동', cd: 5.5 },
+    skill: { name: '그림자 이동', cd: 5.5 }, skill2: { name: '연막 후퇴', cd: 8 },
   },
 };
 const CLASS_IDS = Object.keys(CLASSES);
@@ -194,7 +194,7 @@ class Fighter {
 // ---------- 매치 ----------
 class Match {
   constructor(cfg, fx) {
-    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.parts = []; this.texts = []; this.rings = [];
+    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = [];
     this.map = cfg.map; this.time = 0; this.hitstop = 0; this.shake = 0; this.over = false; this.phase = 'intro'; this.phaseT = 0;
     this.round = 1; this.wins = {}; this.msg = ''; this.msgT = 0; this.timeLeft = cfg.rule === 'kill' ? cfg.killTime : 0;
     this.scores = {};
@@ -255,6 +255,7 @@ class Match {
       this.fx.add({ k: 'parry', x: (px + t.face * 34) / 2, y: t.y / 2, opt: { height: 16 } });
       return false;
     }
+    if (t.state === 'skill' && t.sk && t.sk.id === 'knight2' && front && !o.unblockable && t.t < .6) { dmg *= .25; t.armor = true; play('guard', .8); this.text(px, t.top - 10, '방패!', '#ffe27a', false); }
     if (t.state === 'guard' && front && !o.unblockable) {
       t.gBlk = true;
       if (t.guardT < .22) {
@@ -315,7 +316,7 @@ class Match {
     const active = this.phase === 'fight';
     for (const f of this.fighters) this.updateFighter(f, dt, active);
     this.separate(dt);
-    this.updateProj(dt);
+    this.updateProj(dt); this.updateZones(dt);
     this.fx.update(dt * 1000);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 0 : 900) * dt; }
     this.parts = this.parts.filter((p) => p.t < p.life);
@@ -363,7 +364,7 @@ class Match {
   }
   nextRound() {
     if (this.over) return;
-    this.round++; this.fighters.forEach((f) => this.respawnFighter(f, true)); this.proj = []; this.startRoundBanner();
+    this.round++; this.fighters.forEach((f) => this.respawnFighter(f, true)); this.proj = []; this.zones = []; this.startRoundBanner();
   }
   respawnFighter(f, full) {
     f.dead = false; f.hp = f.maxhp; f.state = 'idle'; f.stam = f.stamMax; f.stun = 0; f.inv = 1.4; f.vx = f.vy = 0; f.sk = null; f.armor = false;
@@ -492,7 +493,7 @@ class Match {
   }
   doSkill(f, dt) {
     const sk = f.sk; if (!sk) { f.state = 'idle'; return; }
-    const id = sk.id; if (id === 'iai') return this.doIai(f, dt);
+    const id = sk.id; if (id === 'iai') return this.doIai(f, dt); if (id.endsWith('2')) return this.doSkill2(f, dt);
     const t = Math.max(0, f.t - sk.wu); f.at = t;
     if (f.t < sk.wu + .1) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
     if (f.t >= sk.wu && !sk.go) {
@@ -529,7 +530,43 @@ class Match {
   }
   startSkill2(f) {
     f.skill2Cd = f.cls.skill2.cd * (1 - (f.mods.cdr || 0)); f.atkSerial++;
-    f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.sk = { id: 'iai', dur: .95, trig: false, trigAt: 0, fired: false }; f.setAnim('atk3', false); f.at = 0; play('swing', .5, .6);
+    const id = f.cid === 'swordsman' ? 'iai' : f.cid + '2', wu = { knight2: 0, spearman2: .28, brawler2: .22, mage2: .3, assassin2: 0 }[id] || 0;
+    if (f.cnt > 0 && f.useCnt <= 1 && id !== 'iai' && id !== 'knight2' && id !== 'assassin2') { f.useCnt = f.cntMul; f.cnt = 0; f.cntMul = 1; }
+    f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.sk = { id, dur: id === 'iai' ? .95 : id === 'knight2' ? .95 : id === 'assassin2' ? .5 : .7, wu: f.useCnt > 1 ? 0 : wu, trig: false, trigAt: 0, fired: false }; f.setAnim(id === 'assassin2' ? 'atk2' : 'atk3', false); f.at = 0; play('swing', .5, .6);
+    if (id === 'assassin2') { f.vx = -f.face * 760; f.inv = Math.max(f.inv, .28); this.puff(f.x, f.y - 20, 14, '#8a7aa8'); this.text(f.x, f.top - 6, '연막', '#c9bfe8', false); }
+    if (id === 'knight2') f.armor = true;
+  }
+  doSkill2(f, dt) {
+    const sk = f.sk, id = sk.id, t = Math.max(0, f.t - (sk.wu || 0)); f.at = 0;
+    const box = (reach) => (f.face > 0 ? { l: f.x, r: f.x + f.hw / 2 + reach, t: f.y - f.hh * 1.15, b: f.y } : { l: f.x - f.hw / 2 - reach, r: f.x, t: f.y - f.hh * 1.15, b: f.y });
+    const hitBox = (bx, dmg, kb, stun, o) => { for (const e of this.enemiesOf(f)) { if (f.hitSet.has(e.id)) continue; const b = e.box(); if (bx.r > b.l && bx.l < b.r && bx.b > b.t && bx.t < b.b) { f.hitSet.add(e.id); this.hurt(e, f, dmg, kb, stun, o || {}); } } };
+    if (f.t < (sk.wu || 0) + .1 && sk.wu > 0) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
+    if (id === 'knight2') {
+      f.vx *= Math.exp(-12 * dt); f.at = 0;
+      if (f.t > .42 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
+      if (f.t >= .6 && !sk.fired) { sk.fired = true; f.armor = false; hitBox(box(95), 22, [560, -140], .6); play('hitH', .8); this.shake = Math.max(this.shake, 5); }
+      if (f.t >= .75) f.armor = false;
+    } else if (id === 'spearman2') {
+      f.at = t * .6;
+      if (f.t >= sk.wu && !sk.fired) { sk.fired = true; play('swing', .8, 1.3); f.vx = f.face * 120; hitBox(box(340), 30, [420, -90], .45); this.rings.push({ x: f.x + f.face * 170, y: f.y - f.hh * .5, t: 0, c: '#ffe27a' }); }
+    } else if (id === 'brawler2') {
+      f.at = t * .5;
+      if (f.t >= sk.wu && f.t < sk.wu + .2) { f.vx = f.face * 560; hitBox(box(40), 28, [140, -60], .9, { unblockable: true }); }
+    } else if (id === 'mage2') {
+      f.vx *= Math.exp(-10 * dt);
+      if (f.t >= sk.wu && !sk.fired) { sk.fired = true; this.zones.push({ x: clamp(f.x + f.face * 230, 100, W - 100), y: f.y, w: 170, t: 0, arm: .45, life: 3.2, tick: 0, owner: f, team: f.team }); play('swing', .6, .7); }
+    } else if (id === 'assassin2') {
+      f.vx *= Math.exp(-5 * dt);
+      if (f.t >= .28 && !sk.fired) { sk.fired = true; f.cnt = .9; f.cntMul = 1.3; this.text(f.x, f.top - 6, '반격 준비', '#e8d9ff', true); }
+    }
+    if (f.t - (sk.wu || 0) >= sk.dur) { f.state = 'idle'; f.t = 0; f.sk = null; f.armor = false; }
+  }
+  updateZones(dt) {
+    for (const z of this.zones) {
+      z.t += dt; if (z.t < z.arm) continue; z.tick -= dt;
+      if (z.tick <= 0) { z.tick = .5; for (const o of this.fighters) { if (o.dead || o.team === z.team || o.inv > 0) continue; const b = o.box(); if (b.r > z.x - z.w / 2 && b.l < z.x + z.w / 2 && b.b >= z.y - 6 && b.b <= z.y + 10 || (b.r > z.x - z.w / 2 && b.l < z.x + z.w / 2 && Math.abs(o.y - z.y) < 20)) { const d = 9 * (z.owner.mods.dmg || 1); o.hp -= d; o.flash = .08; this.text(o.x, o.top - 4, String(Math.round(d)), '#ffb070', false); this.afterHit(o, z.owner, d); } } }
+    }
+    this.zones = this.zones.filter((z) => z.t < z.arm + z.life);
   }
   doIai(f, dt) {
     const sk = f.sk, t = f.t; f.vx *= Math.exp(-12 * dt);
@@ -701,6 +738,7 @@ class Match {
       if (ad <= reach + 20 && Math.random() < [.35, .55, .8][L]) ai.wantAtk = 1;
       if (f.cls.kiter && ad < 520 && Math.random() < .5) ai.wantAtk = 1;
       if (f.skillCd <= 0 && ad < 560 && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
+      if (f.skill2Cd <= 0 && ['spearman', 'brawler', 'mage'].includes(f.cid) && ad < (f.cid === 'spearman' ? 330 : f.cid === 'brawler' ? 190 : 340) && ad > (f.cid === 'mage' ? 140 : 60) && Math.random() < [.15, .3, .45][L]) ai.wantSkill2 = 1;
       if (f.ground) { ai.goX = null; ai.route = null; }
       // 고지 전술: 가까운 발판을 골라 잠시 올라가 사격/강하 공격을 노린다. 시간 제한과 쿨다운으로 교착을 막는다.
       let goal = t, gdy = dy;
@@ -754,7 +792,7 @@ class Match {
       if (ai.seenSerial !== t.atkSerial) {
         ai.seenSerial = t.atkSerial; ai.seenAt = this.time + [.34, .22, .14][L] * rnd(.8, 1.3);
         const r = Math.random(); ai.react = r < [.3, .5, .7][L] ? (r < [.3, .5, .7][L] * .5 ? 'parry' : 'dodge') : null;
-        if (!ai.react && f.cls.skill2 && f.skill2Cd <= 0 && Math.random() < [.1, .25, .4][L]) ai.react = 'iai';
+        if (!ai.react && ['swordsman', 'knight', 'assassin'].includes(f.cid) && f.skill2Cd <= 0 && Math.random() < [.1, .25, .4][L]) ai.react = 'iai';
       }
       if (ai.react && this.time >= ai.seenAt && t.teleLeft < (ai.react === 'dodge' ? .15 : .2)) {
         if (ai.react === 'parry') I.guard = 1; else if (ai.react === 'dodge') { I.dash = 1; I.dir = sgn(t.x - f.x) || f.face; } else I.skill2 = 1;
@@ -764,6 +802,8 @@ class Match {
     if (f.cnt > 0 && ad <= reach + 20) I.atk = 1;
     if (ai.wantAtk) { I.atk = 1; if (f.state === 'idle') f.face = sgn(dx); ai.wantAtk = 0; }
     if (ai.wantSkill) { I.skill = 1; f.face = sgn(dx); ai.wantSkill = 0; }
+    { const zz = L > 0 && this.zones.find((z) => z.team !== f.team && Math.abs(f.x - z.x) < z.w / 2 + 24 && Math.abs(f.y - z.y) < 30); if (zz && f.state === 'idle') { I.dir = sgn(f.x - zz.x) || 1; if (Math.random() < .08) I.jump = 1; } }
+    if (ai.wantSkill2) { I.skill2 = 1; f.face = sgn(dx); ai.wantSkill2 = 0; }
     if (ai.wantJump) { I.jump = 1; ai.wantJump = 0; }
     if (ai.dropNow) { I.down = 1; I.jump = 1; ai.dropNow = 0; }
     if (ai.wantDash) { I.dash = 1; I.dir = -sgn(dx) || 1; ai.wantDash = 0; }
@@ -786,6 +826,11 @@ class Match {
     for (const f of list) if (!f.isPlayer) this.drawFighter(ctx, f);
     if (this.player) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 항상 맨 위
     if (this.spectating) { ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#000'; ctx.strokeText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.fillStyle = '#fff'; ctx.fillText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.restore(); }
+    for (const z of this.zones) {
+      const act = z.t >= z.arm, l = z.x - z.w / 2;
+      if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
+      else { const fade = Math.min(1, (z.arm + z.life - z.t) / .6); for (let i = 0; i < 9; i++) { const fx = l + (i + .5) * z.w / 9, h = 26 + 22 * Math.abs(Math.sin(this.time * 9 + i * 1.7)); ctx.globalAlpha = .8 * fade; ctx.fillStyle = i % 2 ? '#ff7a2a' : '#ffb347'; ctx.beginPath(); ctx.moveTo(fx - 9, z.y); ctx.lineTo(fx, z.y - h); ctx.lineTo(fx + 9, z.y); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(255,120,60,${.7 * fade})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(l, z.y); ctx.lineTo(l + z.w, z.y); ctx.stroke(); }
+    }
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
@@ -832,6 +877,7 @@ class Match {
       ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x + f.face * 10, f.y - f.hh * .95); ctx.lineTo(f.x + f.face * (f.hw * .5 + 56), f.y - f.hh * .5); ctx.stroke();
       ctx.fillStyle = '#e8fcff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.textAlign = 'center'; const tx = f.x + f.face * 115, ty = yy - f.hh * 1.3 - 6; ctx.strokeText('반격 자세', tx, ty); ctx.fillText('반격 자세', tx, ty);
     }
+    if (f.state === 'skill' && f.sk && f.sk.id === 'knight2' && f.t < .6) { const a0 = f.face > 0 ? -.9 : Math.PI - .9, a1 = f.face > 0 ? .9 : Math.PI + .9; ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(f.x, f.y - f.hh * .5, f.hh * .78, a0, a1); ctx.stroke(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(f.x, f.y - f.hh * .5, f.hh * .78, a0, a1); ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#fff3b0'; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; const lx = f.x + f.face * (f.hh * .78 + 34), ly = f.y - f.hh * .5; ctx.strokeText('방패 자세', lx, ly); ctx.fillText('방패 자세', lx, ly); }
     if (f.cnt > 0 && !f.dead) { ctx.strokeStyle = `rgba(255,226,110,${.45 + .35 * Math.sin(this.time * 24)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .75, f.hh * .58, 0, 0, 7); ctx.stroke(); }
     if (f.expose > 0 && !f.dead) { ctx.fillStyle = '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 8, f.top - 8); ctx.lineTo(f.x + 8, f.top - 8); ctx.lineTo(f.x, f.top + 2); ctx.closePath(); ctx.stroke(); ctx.fill(); }
     if (f.tele > 0 && !f.dead) {
@@ -1014,7 +1060,7 @@ function buildSelect() {
     const img = IMG[cid + '/idle']; if (img && img.width) { const sc = 1.9; x.drawImage(img, 0, 0, m.fw, m.fh, 60 - m.cx * sc, 112 - m.fy * sc, m.fw * sc, m.fh * sc); }
     d.appendChild(cv);
     const stars = Object.entries(c.stats).map(([k, v]) => `<div class="st"><span>${k}</span><i style="width:${v * 18}px"></i></div>`).join('');
-    d.insertAdjacentHTML('beforeend', `<h3>${c.name}</h3><p>${c.desc}</p>${stars}<p class="sk">스킬: ${c.skill.name}</p>`);
+    d.insertAdjacentHTML('beforeend', `<h3>${c.name}</h3><p>${c.desc}</p>${stars}<p class="sk">스킬: ${c.skill.name} / ${c.skill2.name}</p>`);
     g.appendChild(d);
   });
 }
