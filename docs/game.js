@@ -823,8 +823,11 @@ class Match {
     for (const p of PLATFORMS) this.drawPlat(ctx, p, pc);
     const list = [...this.fighters].sort((a, b) => a.y - b.y);
     for (const f of list) this.drawShadow(ctx, f);
-    for (const f of list) if (!f.isPlayer) this.drawFighter(ctx, f);
-    if (this.player) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 항상 맨 위
+    const atkNow = (f) => !f.dead && (f.state === 'atk' || f.state === 'skill');
+    for (const f of list) if (!f.isPlayer && atkNow(f)) this.drawFighter(ctx, f); // 공격 중인 쪽(큰 베기 스프라이트)을 아래에 그려 맞는 쪽이 가려지지 않게
+    if (this.player && atkNow(this.player)) this.drawFighter(ctx, this.player);
+    for (const f of list) if (!f.isPlayer && !atkNow(f)) this.drawFighter(ctx, f);
+    if (this.player && !atkNow(this.player)) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 공격 중이 아니면 맨 위
     if (this.spectating) { ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#000'; ctx.strokeText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.fillStyle = '#fff'; ctx.fillText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.restore(); }
     for (const z of this.zones) {
       const act = z.t >= z.arm, l = z.x - z.w / 2;
@@ -881,7 +884,7 @@ class Match {
     if (f.cnt > 0 && !f.dead) { ctx.strokeStyle = `rgba(255,226,110,${.45 + .35 * Math.sin(this.time * 24)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .75, f.hh * .58, 0, 0, 7); ctx.stroke(); }
     if (f.expose > 0 && !f.dead) { ctx.fillStyle = '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 8, f.top - 8); ctx.lineTo(f.x + 8, f.top - 8); ctx.lineTo(f.x, f.top + 2); ctx.closePath(); ctx.stroke(); ctx.fill(); }
     if (f.tele > 0 && !f.dead) {
-      const k = Math.max(0, Math.min(1, 1 - f.teleLeft / .45)), sz = 10 + k * 7, ex = f.x + f.face * (f.hw * .5 + 20), ey = f.y - f.hh * .95 - (f.tele === 2 ? 4 : 0);
+      const k = Math.max(0, Math.min(1, 1 - f.teleLeft / .45)), sz = 10 + k * 7, ex = f.x - f.face * (f.hw * .5 + 22), ey = f.y - f.hh * .95 - (f.tele === 2 ? 4 : 0);
       ctx.fillStyle = f.tele === 2 ? '#ff4040' : '#ffb030'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(ex, ey, sz, 0, 7); ctx.stroke(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(sz * 1.5)}px Galmuri11, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', ex, ey + sz * .55);
