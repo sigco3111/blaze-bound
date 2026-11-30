@@ -237,7 +237,7 @@ class Match {
     this.fx.add({ k: 'hit', x: x / 2, y: y / 2, flip: face < 0 }); // 큰 타격도 작은 불꽃 이펙트(큰 호는 화면 가독성을 해침)
     for (let i = 0; i < (big ? 14 : 7); i++) this.parts.push({ x, y, vx: rnd(-1, 1) * 260 + face * 160, vy: rnd(-380, 60), life: rnd(.25, .5), t: 0, c: Math.random() < .5 ? '#fff' : '#ffd36b', s: rnd(2, 5) });
   }
-  text(x, y, s, c = '#fff', big = false) { this.texts.push({ x, y, s, c, t: 0, big }); }
+  text(x, y, s, c = '#fff', big = false) { const n = this.texts.length; this.texts.push({ x: x + ((n % 3) - 1) * 16, y: y - (n % 2) * 10, s, c, t: 0, big }); if (this.texts.length > 10) this.texts.shift(); }
   puff(x, y, n = 6, c = '#ddd') { for (let i = 0; i < n; i++) this.parts.push({ x: x + rnd(-14, 14), y, vx: rnd(-90, 90), vy: rnd(-90, -10), life: rnd(.3, .6), t: 0, c, s: rnd(3, 7), soft: 1 }); }
 
   // --- 피해 ---
@@ -718,7 +718,7 @@ class Match {
     for (const r of this.rings) { const k = r.t / .3; ctx.strokeStyle = r.c; ctx.globalAlpha = 1 - k; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, (r.big ? 40 : 18) + k * (r.big ? 110 : 34), 0, 7); ctx.stroke(); }
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
-    for (const t of this.texts) { ctx.globalAlpha = clamp(1 - t.t / .9, 0, 1); ctx.font = `bold ${t.big ? 26 : 20}px Galmuri11, sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(t.s, t.x, t.y); ctx.fillStyle = t.c; ctx.fillText(t.s, t.x, t.y); }
+    for (const t of this.texts) { ctx.globalAlpha = clamp(1 - t.t / .9, 0, 1); ctx.font = `bold ${this.fighters.length > 4 ? (t.big ? 20 : 15) : (t.big ? 26 : 20)}px Galmuri11, sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(t.s, t.x, t.y); ctx.fillStyle = t.c; ctx.fillText(t.s, t.x, t.y); }
     ctx.globalAlpha = 1;
     ctx.restore();
     this.drawHUD(ctx);
@@ -753,7 +753,7 @@ class Match {
     if (f.armor) { ctx.strokeStyle = 'rgba(255,220,120,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .8, f.hh * .6, 0, 0, 7); ctx.stroke(); }
     // 머리 위 정보
     if (!f.dead) {
-      const bw = f.isPlayer ? 84 : 56, bx = f.x - bw / 2, by = f.top - 22;
+      const bw = f.isPlayer ? 84 : (this.fighters.length > 4 ? 40 : 56), bx = f.x - bw / 2, by = f.top - 22;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 8);
       ctx.fillStyle = f.hp / f.maxhp > .35 ? '#58d66b' : '#ff5a5a'; ctx.fillRect(bx, by, bw * f.hp / f.maxhp, 6);
       if (f.isPlayer || this.fighters.length <= 2) { ctx.textAlign = 'center'; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(f.name, f.x, by - 5); ctx.fillStyle = f.isPlayer ? '#fff36b' : f.color; ctx.fillText(f.name, f.x, by - 5); } else { ctx.fillStyle = f.color; ctx.fillRect(bx, by - 5, bw, 3); }
