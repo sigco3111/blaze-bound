@@ -518,7 +518,7 @@ class Match {
     let c = PCACHE[key]; const T = IMG.tiles;
     if (!c && T && T.width) {
       const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = this.map === 'canopy' ? 4 : 6, RO = ((wood && !ice) || this.map === 'mesa') ? 5 : 0;
-      const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.75) saturate(.9) brightness(1.1)', hollow: 'sepia(1) hue-rotate(225deg) saturate(1.3) brightness(.5)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
+      const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.75) saturate(.9) brightness(1.1)', hollow: 'sepia(1) hue-rotate(225deg) saturate(1.3) brightness(.5)', sodium: 'sepia(.35) brightness(.58) saturate(.9)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
       const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
       const t = (col, row, dx, dy, dw = 32) => x.drawImage(T, col * 17, row * 17, 16, 16, Math.round(dx), Math.round(dy), Math.ceil(dw), 32);
@@ -539,7 +539,7 @@ class Match {
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
       if (ice) { for (let row = 0; row < 2; row++) { const rw = 10 + row; t(IC, rw, 0, row * 32); for (let i = 0; i < n; i++) t(IC + 1, rw, 32 + i * mw, row * 32, mw + 1); t(IC + 2, rw, p.w - 32, row * 32); } } else
-      for (let row = 0; row < 2; row++) { const rr = (row ? 3 : 0) + RO, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) t(17 + (row && i % 3 === 1 ? 1 : 0), rr, 32 + i * mw, row * 32, mw + 1); t(20, rr, p.w - 32, row * 32); }
+      for (let row = 0; row < 2; row++) { const rr = (row ? 3 : 0) + RO, cr = row ? 3 : 0; t(16, rr, 0, row * 32); for (let i = 0; i < n; i++) { const h = Math.abs(Math.sin((p.x * 7 + p.y * 3 + i * 31 + row * 11) * 12.9898) * 43758.5) % 1; const tr = row ? [2, 3, 3, 4][Math.floor(h * 4)] + RO : rr; t(17 + Math.floor(h * 977) % 3, tr, 32 + i * mw, row * 32, mw + 1); } t(20, rr, p.w - 32, row * 32); }
       // 불규칙한 깨진 윤곽: 아랫단 가장자리와 모서리를 4px 단위로 깎음
       const seed = (p.x * 13 + p.y * 7) | 0, rr = (i) => { const v = Math.sin(seed + i * 78.233) * 43758.5; return v - Math.floor(v); };
       x.globalCompositeOperation = 'destination-out';
