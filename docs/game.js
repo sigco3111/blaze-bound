@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b31';
-import { FxLayer } from './fxlayer.js?v=b31';
+import { SPRITE_META } from './meta.js?v=b32';
+import { FxLayer } from './fxlayer.js?v=b32';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -983,7 +983,9 @@ class Match {
       if (ad > ideal + 20) ai.dir = sgn(dx); else if (f.cls.kiter && ad < ideal * .5) ai.dir = -sgn(dx);
       if (ad <= reach + 20 && Math.random() < [.35, .55, .8][L]) ai.wantAtk = 1;
       if (f.cls.kiter && ad < 520 && Math.random() < .5) ai.wantAtk = 1;
-      if (f.skillCd <= 0 && ad < 560 && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
+      const skillRange = { knight: 290, swordsman: 560, spearman: 680, brawler: 115, mage: 520, assassin: 620, king: 240, warlock: 560, champion: 280, warrior: 155 }[f.cid] || 240;
+      const skillHeight = ['mage', 'warlock', 'spearman', 'swordsman', 'assassin'].includes(f.cid) ? 220 : f.cid === 'brawler' ? 230 : 100;
+      if (f.skillCd <= 0 && ad < skillRange && Math.abs(dy) < skillHeight && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
       { const D2 = { spearman: [60, 330], brawler: [60, 190], mage: [140, 340], king: [30, 140], champion: [50, 200], warrior: [90, 300], warlock: [0, 190] }[f.cid]; if (f.skill2Cd <= 0 && D2 && ad < D2[1] && ad > D2[0] && Math.random() < [.15, .3, .45][L]) ai.wantSkill2 = 1; }
       if (f.ground) { ai.goX = null; ai.route = null; }
       // 고지 전술: 가까운 발판을 골라 잠시 올라가 사격/강하 공격을 노린다. 시간 제한과 쿨다운으로 교착을 막는다.
@@ -1040,7 +1042,7 @@ class Match {
         const r = Math.random(); ai.react = r < [.3, .5, .7][L] ? (r < [.3, .5, .7][L] * .6 ? 'parry' : 'skill2') : null;
         if (!ai.react && ['swordsman', 'knight', 'assassin'].includes(f.cid) && f.skill2Cd <= 0 && Math.random() < [.1, .25, .4][L]) ai.react = 'iai';
       }
-      if (ai.react && this.time >= ai.seenAt && t.teleLeft < (ai.react === 'dodge' ? .15 : .2)) {
+      if (ai.react && this.time >= ai.seenAt && t.teleLeft < .2) {
         if (ai.react === 'parry') I.guard = 1; else I.skill2 = 1;
         ai.react = null;
       }
