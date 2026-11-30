@@ -566,9 +566,19 @@ class Match {
   nextNode(f, t) {
     const R = (i) => i < 0 ? { x: -9999, w: 19999, y: GROUND } : PLATFORMS[i];
     const s0 = this.nodeOf(f), g = this.nodeOf(t); if (s0 === g) return null;
-    const N = PLATFORMS.length, prev = {}, q = [s0]; prev[s0] = null;
+    const N = PLATFORMS.length, prev = {}, dist = { [s0]: 0 }, px = { [s0]: f.x }, done = {}; prev[s0] = null;
     const ok = (i, j) => { const A = R(i), B = R(j); const gap = Math.max(0, B.x - (A.x + A.w), A.x - (B.x + B.w)); const up = A.y - B.y; return up > 4 ? (up <= 200 && gap <= 130) : (up < -4 ? gap <= 220 : gap <= 200); };
-    while (q.length) { const i = q.shift(); if (i === g) break; for (let j = -1; j < N; j++) if (j !== i && !(j in prev) && ok(i, j)) { prev[j] = i; q.push(j); } }
+    // 다익스트라: 가로 이동거리 + 점프/낙하 비용. 홉 수만 세던 BFS 대신 실제로 가까운 경로를 고른다.
+    while (true) {
+      let i = null, bd = 1e12; for (const k in dist) if (!done[k] && dist[k] < bd) { bd = dist[k]; i = +k; }
+      if (i === null || i === g) break; done[i] = 1;
+      for (let j = -1; j < N; j++) {
+        if (j === i || done[j] || !ok(i, j)) continue;
+        const B = R(j); const x0 = px[i]; const nx = j < 0 ? x0 : clamp(x0, B.x + 20, B.x + B.w - 20);
+        const c = bd + Math.abs(nx - x0) + (j < 0 ? 40 : (R(i).y - B.y > 4 ? 120 : 30));
+        if (!(j in dist) || c < dist[j]) { dist[j] = c; prev[j] = i; px[j] = nx; }
+      }
+    }
     if (!(g in prev)) return null; let c = g; while (prev[c] !== s0 && prev[c] !== null) c = prev[c]; return c;
   }
   platToward(f, t) {
