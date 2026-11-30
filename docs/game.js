@@ -564,6 +564,11 @@ class Match {
       x.globalCompositeOperation = 'destination-out';
       for (let px = 0; px < p.w; px += 4) { const d = Math.floor(rr(px) * 3) * 4 + (rr(px + 1) > .86 ? 8 : 0); if (d) x.fillRect(px, SH - d, 4, d); }
       for (let k = 0; k < 3; k++) { x.fillRect(0, k * 4, 12 - k * 4, 4); x.fillRect(p.w - 12 + k * 4, k * 4, 12 - k * 4, 4); }
+      { // 끝단 비대칭 경사 절단: 슬랩 양끝이 서로 다르게 부서진 실루엣
+        const cl = 4 * (2 + Math.floor(rr(21) * 5)), cr = 4 * (1 + Math.floor(rr(22) * 5));
+        for (let k = 0; k * 4 < 40; k++) { const wl = Math.max(0, cl - k * 4), wr = Math.max(0, cr - k * 4); if (wl) x.fillRect(0, k * 4, wl, 4); if (wr) x.fillRect(p.w - wr, k * 4, wr, 4); }
+        const nb = 1 + Math.floor(rr(23) * 2); for (let k = 0; k < nb; k++) { const ux = 24 + Math.floor(rr(30 + k) * (p.w - 80)); x.fillRect(ux, SH - 14, 12 + Math.floor(rr(40 + k) * 3) * 4, 14); } // 밑면 결손
+      }
       for (let k = 0; k < 2; k++) { const bx2 = 20 + Math.floor(rr(k * 9 + 3) * (p.w - 80)), bw2 = 8 + Math.floor(rr(k * 5 + 1) * 3) * 4, bh2 = 8 + Math.floor(rr(k * 7 + 2) * 2) * 4; x.fillRect(bx2, 0, bw2, bh2); x.fillRect(bx2 + 4, 0, Math.max(4, bw2 - 8), bh2 + 4); } // 윗면 파손 홈
       x.globalCompositeOperation = 'source-over';
       if (!wood) for (const cx of cols) { x.drawImage(T, 1 * 17, 0, 16, 16, Math.round(cx - 40), hh - 28, 32, 32 * 0 + 28 * 1.1 | 0); }
