@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b22';
-import { FxLayer } from './fxlayer.js?v=b22';
+import { SPRITE_META } from './meta.js?v=b23';
+import { FxLayer } from './fxlayer.js?v=b23';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -53,10 +53,10 @@ const CLASSES = {
     skill: { name: '창 투척', cd: 5.5 }, skill2: { name: '장창 찌르기', cd: 6 },
   },
   brawler: {
-    name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1060, speed: 360, jump: 920,
+    name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1120, speed: 360, jump: 920,
     stats: { 체력: 4, 공격: 4, 속도: 5, 사거리: 1 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 5], dmg: 28, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048, wind: .07 },
+      { a: 'atk1', f: [4, 5], dmg: 30, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048, wind: .07 },
       { a: 'atk2', f: [4, 5], dmg: 40, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
     skill: { name: '승천권', cd: 7 }, skill2: { name: '잡기', cd: 9 },
@@ -104,11 +104,11 @@ CLASSES.champion = {
   skill: { name: '돌진 연타', cd: 6 }, skill2: { name: '기합', cd: 10 },
 };
 CLASSES.warrior = {
-  name: '전사', desc: '검 한 자루의 균형형. 회전 베기와 도약베기로 싸운다.', hp: 1050, speed: 310, jump: 900,
+  name: '전사', desc: '검 한 자루의 균형형. 회전 베기와 도약베기로 싸운다.', hp: 1100, speed: 310, jump: 900,
   stats: { 체력: 4, 공격: 3, 속도: 3, 사거리: 3 }, kiter: false,
   atk: [
-    { a: 'atk1', f: [2, 2], dmg: 31, reach: 105, kb: [260, -90], stun: .3, lunge: 130, rate: .05, wind: .10 },
-    { a: 'atk2', f: [2, 3], dmg: 40, reach: 130, kb: [480, -220], stun: .4, lunge: 170, rate: .055, wind: .24, heavy: true },
+    { a: 'atk1', f: [2, 2], dmg: 33, reach: 105, kb: [260, -90], stun: .3, lunge: 130, rate: .05, wind: .10 },
+    { a: 'atk2', f: [2, 3], dmg: 44, reach: 130, kb: [480, -220], stun: .4, lunge: 170, rate: .055, wind: .24, heavy: true },
   ],
   skill: { name: '회전 베기', cd: 6.5 }, skill2: { name: '도약베기', cd: 9 },
 };
