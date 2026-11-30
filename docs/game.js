@@ -1109,7 +1109,7 @@ function startMatch() {
     type: state.type, size: state.type === 'team' ? state.size : state.ffa, rule: state.rule, ai: state.ai, enemyClass: state.enemyClass, map, playerClass: state.cls, killTime: 120,
     mods: state.mode === 'rpg' ? rpgMods(state.save) : { hp: 1, dmg: 1, speed: 1, def: 0 }, aiMods: state.mode === 'rpg' ? levelMods(Math.max(1, state.save.level + state.ai - 1)) : null, playerName: state.mode === 'rpg' ? `Lv.${state.save.level}` : '나',
   };
-  fxl.clear(); match = new Match(cfg, fxl); document.querySelector('#touch [data-act=skill2]').classList.toggle('hide', !match.player.cls.skill2); if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide');
+  fxl.clear(); match = new Match(cfg, fxl); { const b2 = document.querySelector('#touch [data-act=skill2]'); b2.classList.toggle('hide', !match.player.cls.skill2); b2.textContent = match.player.cls.skill2 ? match.player.cls.skill2.name : ''; } if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide');
 }
 function endMatch(m) {
   m.resultShown = true;

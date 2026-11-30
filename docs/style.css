@@ -49,3 +49,4 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 .ruledesc{margin:-6px 0 10px;font-size:13px;color:#aab;text-align:left}
 #touch .s2{height:64px;grid-column:1/3;border-radius:32px}
 @media (max-height:420px){#touch button{height:54px;opacity:.55}#touch .a,#touch .s{height:60px}#touch .s2{height:54px;grid-column:auto;border-radius:50%}#touch .l{grid-template-columns:repeat(2,54px)}#touch .r{grid-template-columns:repeat(2,60px)}}
+#touch .s2{font-size:14px;line-height:1.1;padding:0 4px;word-break:keep-all}
