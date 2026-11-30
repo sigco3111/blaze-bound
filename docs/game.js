@@ -487,8 +487,8 @@ class Match {
     if (t >= sk.dur) { f.state = 'idle'; f.t = 0; f.sk = null; f.armor = false; }
   }
   fireProj(f, p) {
-    let vy = 0; // AI는 고지/저지의 목표를 향해 투사체를 조준한다
-    if (f.ai) { const t = this.nearestEnemy(f); if (t && sgn(t.x - f.x) === f.face) { const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); } }
+    let vy = 0; // 플레이어와 AI 모두 고지/저지 목표 쪽으로 투사체가 보정 조준된다(AI 전용 이점 방지)
+    { const t = this.nearestEnemy(f); if (t && sgn(t.x - f.x) === f.face && Math.abs(t.x - f.x) < 760) { const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); } }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
   updateProj(dt) {
     for (const p of this.proj) {
@@ -532,13 +532,26 @@ class Match {
           const sm = document.createElement('canvas'); sm.width = 16; sm.height = 16; const sx = sm.getContext('2d'); if (ice) sx.drawImage(T, (IC + 1) * 17, 11 * 17, 16, 16, 0, 0, 16, 16); else sx.drawImage(T, PC * 17, 3 * 17, 16, 16, 0, 0, 16, 16);
           const dd = sx.getImageData(0, 0, 16, 16).data, cnt = {}; for (let i = 0; i < dd.length; i += 4) if (dd[i + 3] > 200) { const k = dd[i] + ',' + dd[i + 1] + ',' + dd[i + 2]; cnt[k] = (cnt[k] || 0) + 1; }
           const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]); const mid = ks[0] || '150,110,70', drk = ks[ks.length - 1] || '60,40,20';
-          const bw = 22, bx = Math.round(cx - bw / 2), by = SH - 6;
+          const bw = 30, bx = Math.round(cx - bw / 2), by = SH - 6;
           x.fillStyle = 'rgb(' + drk + ')'; x.fillRect(bx - 2, by, bw + 4, hh - by - 4);
           x.fillStyle = 'rgb(' + mid + ')'; x.fillRect(bx, by, bw, hh - by - 4);
           x.fillStyle = ice ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.25)'; for (let gx = bx + 4; gx < bx + bw - 2; gx += 6) x.fillRect(gx, by, 2, hh - by - 4);
           x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(bx, by, 4, hh - by - 4);
           x.fillStyle = 'rgb(' + drk + ')'; for (let gy = by + 20; gy < hh - 12; gy += 46) x.fillRect(bx - 2, gy, bw + 4, 4);
-        } else { t(1, 5, px, SH - 6); for (let y = SH + 26; y < hh - 32; y += 32) t(3, 6, px, Math.min(y, hh - 64)); t(1, 6, px, hh - 32); }
+          // 사선 버팀대와 바닥 받침돌로 기둥이 판 밑을 받치는 구조를 보이게 한다
+          x.lineCap = 'butt'; for (const sd of [-1, 1]) { x.strokeStyle = 'rgb(' + drk + ')'; x.lineWidth = 10; x.beginPath(); x.moveTo(cx + sd * bw / 2, by + 62); x.lineTo(cx + sd * (bw / 2 + 46), by + 6); x.stroke(); x.strokeStyle = 'rgb(' + mid + ')'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx + sd * bw / 2, by + 62); x.lineTo(cx + sd * (bw / 2 + 46), by + 6); x.stroke(); }
+          x.fillStyle = 'rgb(' + drk + ')'; x.beginPath(); x.moveTo(bx - 12, hh - 4); x.lineTo(bx - 4, hh - 30); x.lineTo(bx + bw + 4, hh - 30); x.lineTo(bx + bw + 12, hh - 4); x.closePath(); x.fill(); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(bx - 4, hh - 30, bw + 8, 4);
+        } else {
+          // 석조 버팀벽: 판 아래에서 바닥으로 넓어지는 사다리꼴 벽체(블록 줄눈 포함)로 받쳐, 가는 막대 대신 구조물로 읽히게 한다.
+          const wt = Math.min(p.w * .34, 84), wb = wt + 34, y0 = SH - 4, y1 = hh - 2;
+          x.save(); x.beginPath(); x.moveTo(cx - wt / 2, y0); x.lineTo(cx + wt / 2, y0); x.lineTo(cx + wb / 2, y1); x.lineTo(cx - wb / 2, y1); x.closePath(); x.clip();
+          for (let yy = y0; yy < y1; yy += 32) for (let xx = cx - wb / 2 - 16; xx < cx + wb / 2 + 16; xx += 32) { const k = Math.abs(Math.sin(xx * 12.9 + yy * 7.3) * 4375.5) % 1; t(2 + Math.floor(k * 3), 6, xx + ((yy / 32) % 2 ? 16 : 0), yy); }
+          x.fillStyle = 'rgba(30,20,12,.42)'; x.fillRect(cx - wb / 2 - 4, y0, wb + 8, y1 - y0); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(cx + wt / 2 - 6, y0, 60, y1 - y0); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(cx - wb / 2, y0, 10, y1 - y0);
+          x.fillStyle = 'rgba(0,0,0,.22)'; for (let yy = y0 + 30; yy < y1; yy += 32) x.fillRect(cx - wb / 2, yy, wb, 2);
+          const gg = x.createLinearGradient(0, y1 - 46, 0, y1); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = gg; x.fillRect(cx - wb / 2, y1 - 46, wb, 46);
+          x.restore();
+          x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(cx - wt / 2 - 2, y0, 2, 14); x.fillRect(cx + wt / 2, y0, 2, 14);
+        }
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
       if (ice) { for (let row = 0; row < 2; row++) { const rw = 10 + row; t(IC, rw, 0, row * 32); for (let i = 0; i < n; i++) t(IC + 1, rw, 32 + i * mw, row * 32, mw + 1); t(IC + 2, rw, p.w - 32, row * 32); } } else
