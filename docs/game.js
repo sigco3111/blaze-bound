@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b21';
-import { FxLayer } from './fxlayer.js?v=b21';
+import { SPRITE_META } from './meta.js?v=b22';
+import { FxLayer } from './fxlayer.js?v=b22';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -245,6 +245,7 @@ const ULT = {
   king: { n: '왕의 심판', r: 300, both: 1, dmg: 75, kb: [800, -420] }, warlock: { n: '암흑 폭풍', r: 420, both: 1, dmg: 72, kb: [700, -460] },
   champion: { n: '투사의 일격', r: 270, both: 1, dmg: 72, kb: [820, -300] }, warrior: { n: '대지 가르기', r: 310, both: 1, dmg: 72, kb: [760, -400] },
 };
+const MUD = [[300, 500], [780, 980]];
 const ITEM_DEF = { heal: { n: '회복', c: '#5be08a', l: '+' }, speed: { n: '신속', c: '#ffd34a', l: '속' }, guard: { n: '방어', c: '#6ab0ff', l: '방' }, bomb: { n: '폭탄', c: '#ff7a4a', l: '폭', held: 1 }, beam: { n: '광선검', c: '#c69bff', l: '검', held: 1 } };
 const ITEM_KEYS = Object.keys(ITEM_DEF);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -494,13 +495,13 @@ class Match {
 
   // --- 전투원 ---
   updateFighter(f, dt, active) {
-    f.t += dt; f.at += dt; if (f.flash > 0) f.flash -= dt; if (f.ground) f.airDodged = false; if (f.adT > 0) f.adT -= dt; if (f.buffT > 0) f.buffT -= dt; if (f.defT > 0) f.defT -= dt; if (f.spdT > 0) f.spdT -= dt; if (f.inv > 0) f.inv -= dt; if (f.skillCd > 0) f.skillCd -= dt; if (f.dashCd > 0) f.dashCd -= dt;
+    f.t += dt; f.at += dt; if (f.flash > 0) f.flash -= dt; if (f.ground) f.airDodged = false; if (f.adT > 0) f.adT -= dt; if (f.buffT > 0) f.buffT -= dt; if (f.muddy > 0) f.muddy -= dt; if (f.defT > 0) f.defT -= dt; if (f.spdT > 0) f.spdT -= dt; if (f.inv > 0) f.inv -= dt; if (f.skillCd > 0) f.skillCd -= dt; if (f.dashCd > 0) f.dashCd -= dt;
     if (f.skill2Cd > 0) f.skill2Cd -= dt; if (f.cnt > 0) { f.cnt -= dt; if (f.cnt <= 0) f.cntMul = 1; } if (f.expose > 0) f.expose -= dt; if (f.lock > 0) f.lock -= dt; if (f.guardLock > 0) f.guardLock -= dt;
     f.tele = 0; if (f.useCnt > 1 && f.state !== 'atk' && f.state !== 'skill') f.useCnt = 1;
     if (f.dropT > 0) f.dropT -= dt;
     if (!f.dead && f.state !== 'guard' && f.stam < f.stamMax) f.stam = Math.min(f.stamMax, f.stam + 14 * dt);
     const I = this.input(f, dt, active);
-    const sp = f.cls.speed * f.mods.speed * (f.spdT > 0 ? 1.25 : 1);
+    const sp = f.cls.speed * f.mods.speed * (f.spdT > 0 ? 1.25 : 1) * (f.muddy > 0 ? .6 : 1);
     if (f.dead) { /* 물리만 */ }
     else if (f.state === 'hit') {
       f.setAnim('hit'); if (f.t >= f.stun) { f.state = 'idle'; f.t = 0; }
@@ -763,6 +764,7 @@ class Match {
     }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
   updatePad(dt) {
+    if (this.cfg.map === 'canopy') for (const f of this.fighters) if (!f.dead && f.ground && f.y >= GROUND - 4) for (const z of MUD) if (f.x > z[0] && f.x < z[1]) f.muddy = .15;
     if (this.cfg.map !== 'grotto' && this.cfg.map !== 'hollow') return;
     for (const f of this.fighters) {
       if (f.dead) continue; f.padCd = (f.padCd || 0) - dt;
@@ -781,6 +783,7 @@ class Match {
     }
   }
   updateVents(dt) {
+    if (this.cfg.map === 'canopy' && !this.iceMsg) { this.iceMsg = 1; this.text(W / 2, 140, '진흙탕: 느려짐', '#d9b27a', true); }
     if (this.cfg.map === 'tundra' && !this.iceMsg) { this.iceMsg = 1; this.text(W / 2, 140, '빙판! 미끄러움', '#9fe3ff', true); }
     if (this.cfg.map !== 'kiln') return;
     this.ventT -= dt;
@@ -1071,6 +1074,7 @@ class Match {
       if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
       else { const zi = this.zones.indexOf(z), fade = Math.min(1, (z.arm + z.life - z.t) / .6); if (fade > .05) for (let i = -1; i <= 1; i++) this.fx.follow('campfire', 'z' + zi + '_' + i, (z.x + i * z.w * .32) / 2, z.y / 2 + 6, false, {}); }
     }
+    if (this.cfg.map === 'canopy') for (const z of MUD) { ctx.fillStyle = 'rgba(40,28,12,.85)'; ctx.beginPath(); ctx.ellipse((z[0] + z[1]) / 2, GROUND + 2, (z[1] - z[0]) / 2, 9, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(120,90,50,.5)'; for (let i = 0; i < 6; i++) ctx.fillRect(z[0] + 18 + i * ((z[1] - z[0] - 40) / 6), GROUND - 1 + (i % 2) * 3, 10, 2); }
     if (this.cfg.map === 'grotto' || this.cfg.map === 'hollow') { const pw = 80, ph = this.padT > 0 ? 6 : 12; ctx.fillStyle = '#2b5f7a'; ctx.fillRect(W / 2 - pw / 2, GROUND - ph, pw, ph); ctx.fillStyle = '#7fe0ff'; ctx.fillRect(W / 2 - pw / 2, GROUND - ph, pw, 3); ctx.fillStyle = '#bff'; for (let i = 0; i < 4; i++) ctx.fillRect(W / 2 - 30 + i * 20, GROUND - ph + 5, 8, 3); }
     if (this.wind) { const w = this.wind, on = w.t > 1.2 && w.t < 4.2; ctx.strokeStyle = on ? 'rgba(255,235,190,.85)' : 'rgba(255,235,190,.4)'; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const yy = 90 + ((i * 97) % 480), xx = (((i * 211 + w.t * (on ? 900 : 200) * w.dir) % W) + W) % W; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + w.dir * (on ? 70 : 30), yy); ctx.stroke(); } }
     for (const v of this.vents) {
