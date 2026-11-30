@@ -6,9 +6,12 @@ import * as poof from './pfx/fx/spawn/poof.js';
 import * as healAoe from './pfx/fx/holy/heal-aoe.js';
 import * as parry from './pfx/fx/impacts/parry.js';
 import * as slash2 from './pfx/fx/melee/double-slash.js';
+import * as thrust from './pfx/fx/melee/thrust.js';
+import * as blunt from './pfx/fx/impacts/blunt-hit.js';
+import * as shield from './pfx/fx/impacts/shield-block.js';
 import * as blink from './pfx/fx/arcane/blink-out.js';
 
-const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe, parry, slash2, blink };
+const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe, parry, slash2, blink, thrust, blunt, shield };
 const MAX = 14;
 export class FxLayer {
     constructor(w, h) {

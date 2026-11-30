@@ -539,19 +539,19 @@ class Match {
   doSkill2(f, dt) {
     const sk = f.sk, id = sk.id, t = Math.max(0, f.t - (sk.wu || 0)); f.at = 0;
     const box = (reach) => (f.face > 0 ? { l: f.x, r: f.x + f.hw / 2 + reach, t: f.y - f.hh * 1.15, b: f.y } : { l: f.x - f.hw / 2 - reach, r: f.x, t: f.y - f.hh * 1.15, b: f.y });
-    const hitBox = (bx, dmg, kb, stun, o) => { for (const e of this.enemiesOf(f)) { if (f.hitSet.has(e.id)) continue; const b = e.box(); if (bx.r > b.l && bx.l < b.r && bx.b > b.t && bx.t < b.b) { f.hitSet.add(e.id); this.hurt(e, f, dmg, kb, stun, o || {}); } } };
+    const hitBox = (bx, dmg, kb, stun, o, fxk) => { for (const e of this.enemiesOf(f)) { if (f.hitSet.has(e.id)) continue; const b = e.box(); if (bx.r > b.l && bx.l < b.r && bx.b > b.t && bx.t < b.b) { f.hitSet.add(e.id); if (this.hurt(e, f, dmg, kb, stun, o || {}) && fxk) this.fx.add({ k: fxk, x: e.x / 2, y: e.y / 2, flip: f.face < 0, opt: { height: 14 } }); } } };
     if (f.t < (sk.wu || 0) + .1 && sk.wu > 0) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
     if (id === 'knight2') {
       f.vx *= Math.exp(-12 * dt); f.at = 0;
       if (f.t > .42 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
-      if (f.t >= .6 && !sk.fired) { sk.fired = true; f.armor = false; hitBox(box(95), 22, [560, -140], .6); play('hitH', .8); this.shake = Math.max(this.shake, 5); }
+      if (f.t >= .6 && !sk.fired) { sk.fired = true; f.armor = false; hitBox(box(95), 22, [560, -140], .6, null, 'shield'); play('hitH', .8); this.shake = Math.max(this.shake, 5); }
       if (f.t >= .75) f.armor = false;
     } else if (id === 'spearman2') {
       f.at = t * .6;
-      if (f.t >= sk.wu && !sk.fired) { sk.fired = true; play('swing', .8, 1.3); f.vx = f.face * 120; hitBox(box(340), 30, [420, -90], .45); this.rings.push({ x: f.x + f.face * 170, y: f.y - f.hh * .5, t: 0, c: '#ffe27a' }); }
+      if (f.t >= sk.wu && !sk.fired) { sk.fired = true; play('swing', .8, 1.3); f.vx = f.face * 120; this.fx.add({ k: 'thrust', x: (f.x + f.face * 30) / 2, y: f.y / 2, flip: f.face < 0, opt: { height: 14 } }); hitBox(box(340), 30, [420, -90], .45); this.rings.push({ x: f.x + f.face * 170, y: f.y - f.hh * .5, t: 0, c: '#ffe27a' }); }
     } else if (id === 'brawler2') {
       f.at = t * .5;
-      if (f.t >= sk.wu && f.t < sk.wu + .2) { f.vx = f.face * 560; hitBox(box(40), 28, [140, -60], .9, { unblockable: true }); }
+      if (f.t >= sk.wu && f.t < sk.wu + .2) { f.vx = f.face * 560; hitBox(box(40), 28, [140, -60], .9, { unblockable: true }, 'blunt'); }
     } else if (id === 'mage2') {
       f.vx *= Math.exp(-10 * dt);
       if (f.t >= sk.wu && !sk.fired) { sk.fired = true; this.zones.push({ x: clamp(f.x + f.face * 230, 100, W - 100), y: f.y, w: 170, t: 0, arm: .45, life: 3.2, tick: 0, owner: f, team: f.team }); play('swing', .6, .7); }
