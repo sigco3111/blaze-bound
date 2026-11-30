@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b29';
-import { FxLayer } from './fxlayer.js?v=b29';
+import { SPRITE_META } from './meta.js?v=b30';
+import { FxLayer } from './fxlayer.js?v=b30';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -161,6 +161,7 @@ function setAct(act, v) {
   ctrlP1[act] = v ? 1 : 0;
 }
 addEventListener('keydown', (e) => {
+  if (e.code === 'KeyH') { if (!e.repeat) setKeyHelp(!keyHelp); e.preventDefault(); return; }
   if (e.code === 'KeyT' && !e.repeat) { setAuto(); return; }
   const a = KEYMAP[e.code]; if (!a) return;
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -1200,8 +1201,9 @@ class Match {
     if (!isTouch() && keyHelp) {
       ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 298, H - 116, 282, 100);
       ctx.textAlign = 'left'; ctx.font = '14px Galmuri11, sans-serif'; ctx.fillStyle = '#eee';
-      ['A D / ← → 이동  W / ↑ / Space 점프', 'S + W 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'L + J 잡기  T AI 위임  · 옵션에서 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
+      ['A D / ← → 이동  W / ↑ / Space 점프', 'S + W 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'L + J 잡기  T AI 위임  H 가이드 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
     }
+    if (!isTouch() && !keyHelp) { ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 148, H - 40, 132, 24); ctx.fillStyle = '#eee'; ctx.textAlign = 'left'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[H 가이드 보기]', W - 140, H - 23); }
     // 플레이어 하단
     const p = this.player;
     if (p) {
@@ -1277,6 +1279,7 @@ function rpgMods(s) {
 // ---------- 앱 ----------
 const state = { mode: 'arcade', type: 'duel', size: 2, ffa: 4, rule: 'elim', ai: 1, map: 'random', cls: 'swordsman', save: loadSave() };
 let keyHelp = true; try { keyHelp = localStorage.getItem('bb-keyhelp') !== 'off'; } catch(e) {}
+function setKeyHelp(v) { keyHelp = !!v; const el = document.querySelector('#keyHelpToggle'); if (el) el.checked = keyHelp; try { localStorage.setItem('bb-keyhelp', keyHelp ? 'on' : 'off'); } catch(e) {} }
 let canvas, ctx, fxl, match = null, last = 0, running = false, quitAsk = false;
 const $ = (s) => document.querySelector(s);
 
@@ -1416,7 +1419,7 @@ async function boot() {
   addEventListener('resize', resize); resize(); bindTouch();
   await loadAssets((p) => { $('#loadbar').style.width = (p * 100) + '%'; });
   buildSetup(); buildSelect();
-  const kh = $('#keyHelpToggle'); kh.checked = keyHelp; kh.onchange = () => { keyHelp = kh.checked; try { localStorage.setItem('bb-keyhelp', keyHelp ? 'on' : 'off'); } catch(e) {} };
+  const kh = $('#keyHelpToggle'); kh.checked = keyHelp; kh.onchange = () => setKeyHelp(kh.checked);
   $('#optionsOpen').onclick = () => $('#optionsPanel').classList.remove('hide');
   $('#optionsClose').onclick = () => $('#optionsPanel').classList.add('hide');
   $('#btnRpg').onclick = () => { state.mode = 'rpg'; $('#toGear').classList.remove('hide'); $('#modeName').textContent = 'RPG 모드'; $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
