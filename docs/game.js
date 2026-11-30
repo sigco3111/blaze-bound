@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b34';
-import { FxLayer } from './fxlayer.js?v=b34';
+import { SPRITE_META } from './meta.js?v=b35';
+import { FxLayer } from './fxlayer.js?v=b35';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -517,11 +517,11 @@ class Match {
           const tg = this.enemiesOf(f).find((o) => !o.dead && o.inv <= 0 && o.ground && sgn(o.x - f.x) === f.face && Math.abs(o.x - f.x) < f.hw / 2 + 85 && Math.abs(o.y - f.y) < 60 && !(o.state === 'skill' && o.armor));
           if (tg) {
             const td = I.dir || f.face; tg.x = f.x + f.face * (f.hw / 2 + 30); play('hitH', 1);
-            this.text(tg.x, tg.top - 10, '잡기!', '#ffd34a', true); this.hitstop = Math.max(this.hitstop, .08);
+            this.text(tg.x, tg.top - 10, '가드캔슬!', '#ff9a3c', true); this.hitstop = Math.max(this.hitstop, .08); this.rings.push({ x: tg.x, y: tg.y - tg.hh * .5, t: 0, c: '#ff9a3c', big: 1 }); this.puff(tg.x, tg.y - tg.hh * .5, 10, '#ff9a3c');
             this.hurt(tg, f, 16, [520 * (td === f.face ? 1 : 1), -330], .55, { unblockable: true }); if (td !== f.face) tg.vx = td * 620;
             if (tg.state === 'guard') { tg.state = 'hit'; tg.t = 0; }
             f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .15;
-          } else { this.text(f.x, f.top - 10, '헛잡기', '#aab', false); f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .5; }
+          } else { this.text(f.x, f.top - 10, '가드캔슬 빗나감', '#aab', false); f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .5; }
         }
       } else if ((I.grab || ((I.atk || f.bufAtk > 0) && f.guardT > .08)) && f.ground) this.startGrab(f);
       if ((!I.guard && !(f.grabT > 0)) || f.stam <= 0) { f.grabT = 0; if (f.guardT < .5 && !f.gBlk) f.guardLock = .25; f.state = 'idle'; f.t = 0; f.guardT = 0; }
@@ -1213,7 +1213,7 @@ class Match {
     if (!isTouch() && keyHelp) {
       ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 298, H - 116, 282, 100);
       ctx.textAlign = 'left'; ctx.font = '14px Galmuri11, sans-serif'; ctx.fillStyle = '#eee';
-      ['A D / ← → 이동  W / ↑ / Space 점프', 'S 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'E 잡기 (L + J 가능)  T AI 위임  H 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
+      ['A D / ← → 이동  W / ↑ / Space 점프', 'S 발판 내려가기  J 공격 (지구력)', 'K 스킬  I 보조 기술  O 필살 (100%)', 'L 막기 / 직전 입력: 패링', 'E 가드캔슬  T AI 위임  H 숨김'].forEach((t,i) => ctx.fillText(t, W - 288, H - 96 + i * 18));
     }
     if (!isTouch() && !keyHelp) { ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 148, H - 40, 132, 24); ctx.fillStyle = '#eee'; ctx.textAlign = 'left'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[H 가이드 보기]', W - 140, H - 23); }
     // 플레이어 하단
