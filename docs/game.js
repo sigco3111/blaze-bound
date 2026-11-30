@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b23';
-import { FxLayer } from './fxlayer.js?v=b23';
+import { SPRITE_META } from './meta.js?v=b24';
+import { FxLayer } from './fxlayer.js?v=b24';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -33,12 +33,12 @@ const CLASSES = {
     skill: { name: '방패 돌진', cd: 6.5 }, skill2: { name: '방패 자세', cd: 9 },
   },
   swordsman: {
-    name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 900, speed: 330, jump: 900,
+    name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 860, speed: 330, jump: 900,
     stats: { 체력: 3, 공격: 4, 속도: 4, 사거리: 3 }, kiter: false,
     atk: [
       { a: 'atk1', f: [4, 6], dmg: 24, reach: 105, kb: [240, -80], stun: .3, lunge: 140, rate: .04, wind: .10 },
       { a: 'atk2', f: [2, 4], dmg: 26, reach: 110, kb: [260, -90], stun: .3, lunge: 150, rate: .04, wind: .08 },
-      { a: 'atk3', f: [4, 7], dmg: 40, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .05, wind: .24, heavy: true },
+      { a: 'atk3', f: [4, 7], dmg: 37, reach: 135, kb: [520, -260], stun: .42, lunge: 190, rate: .05, wind: .24, heavy: true },
     ],
     skill: { name: '검기', cd: 5 }, skill2: { name: '발도 반격', cd: 8 },
   },
@@ -68,10 +68,10 @@ const CLASSES = {
     skill: { name: '화염구', cd: 6 }, skill2: { name: '화염 장판', cd: 10 },
   },
   assassin: {
-    name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
+    name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 780, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .12 },
+      { a: 'atk1', f: [2, 2], dmg: 18, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .12 },
       { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05, wind: .12 },
       { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055, wind: .30, heavy: true },
     ],
