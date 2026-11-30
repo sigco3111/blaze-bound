@@ -925,7 +925,7 @@ let gearSlot = 'weapon';
 const GEAR_LBL = { hp: '체력', dmg: '공격', speed: '이동', def: '방어', cdr: '스킬 대기', stam: '가드', ls: '흡혈' };
 function gearDelta(s, slot, it) {
   const m0 = rpgMods(s), m1 = rpgMods({ ...s, eq: { ...s.eq, [slot]: it.id } }); const out = [];
-  const X = (v) => 'x' + v.toFixed(2), P = (v) => Math.round(v * 100) + '%', C = (v) => '-' + Math.round(v * 100) + '%';
+  const X = (v) => 'x' + v.toFixed(2), P = (v) => Math.round(v * 100) + '%', C = (v) => (v > 0 ? '-' : '') + Math.round(v * 100) + '%';
   const F = { hp: X, dmg: X, speed: X, stam: X, def: P, ls: P, cdr: C };
   for (const k of Object.keys(GEAR_LBL)) { if (Math.abs((m1[k] || 0) - (m0[k] || 0)) < 1e-6) continue; out.push(`${GEAR_LBL[k]} ${F[k](m0[k] || 0)}→${F[k](m1[k] || 0)}`); }
   return out.length ? out.join(' · ') : '변화 없음';
@@ -957,7 +957,7 @@ function buildGear() {
     d.appendChild(b); col.appendChild(d);
   });
   el.appendChild(col);
-  const mm = rpgMods(s); $('#gearStat').textContent = `체력 x${mm.hp.toFixed(2)} · 공격 x${mm.dmg.toFixed(2)} · 이동 x${mm.speed.toFixed(2)} · 방어 ${(mm.def * 100).toFixed(0)}% · 스킬 대기 -${(mm.cdr * 100).toFixed(0)}%`;
+  const mm = rpgMods(s); $('#gearStat').textContent = `체력 x${mm.hp.toFixed(2)} · 공격 x${mm.dmg.toFixed(2)} · 이동 x${mm.speed.toFixed(2)} · 방어 ${(mm.def * 100).toFixed(0)}% · 스킬 대기 ${mm.cdr > 0 ? '-' : ''}${(mm.cdr * 100).toFixed(0)}%`;
 }
 function startMatch() {
   const map = state.map === 'random' ? MAPS[Math.floor(Math.random() * MAPS.length)].id : state.map;

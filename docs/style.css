@@ -45,3 +45,4 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #gear .nav{position:sticky;bottom:0;padding:8px 0 2px;margin-top:6px;background:rgba(10,12,22,.96);z-index:2}
 @media (max-width:700px){.gear{grid-template-columns:1fr}.gv-left{flex-direction:row;align-items:stretch}.gv-pic{width:64px;height:64px}.gv-slots{flex-direction:row}.slot{flex:1;padding:4px 6px}.slot b{font-size:13px}.slot.on{transform:translateY(-3px)}}
 @media (max-height:520px){#gear{padding:8px}#gear h2{margin:2px 0}#gear .sub{margin:0 0 6px}.gv-pic{display:none}.item{padding:4px 8px}.gear{grid-template-columns:150px 1fr}}
+.gnote{font-size:11px;color:#8f98b8;margin:2px 0 0}
