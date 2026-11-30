@@ -709,7 +709,8 @@ class Match {
     for (const p of PLATFORMS) this.drawPlat(ctx, p, pc);
     const list = [...this.fighters].sort((a, b) => a.y - b.y);
     for (const f of list) this.drawShadow(ctx, f);
-    for (const f of list) this.drawFighter(ctx, f);
+    for (const f of list) if (!f.isPlayer) this.drawFighter(ctx, f);
+    if (this.player) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 항상 맨 위
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore();
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
