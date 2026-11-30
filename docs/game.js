@@ -126,6 +126,7 @@ function setAct(act, v) {
   ctrlP1[act] = v ? 1 : 0;
 }
 addEventListener('keydown', (e) => {
+  if (e.code === 'KeyT' && !e.repeat) { setAuto(); return; }
   const a = KEYMAP[e.code]; if (!a) return;
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   KEYS[e.code] = 1; setAct(a, true);
@@ -269,7 +270,7 @@ class Match {
     if (t.state === 'skill' && t.sk && t.sk.id === 'knight2' && front && !o.unblockable && t.t < .6) { dmg *= .25; t.armor = true; play('guard', .8); this.text(px, t.top - 10, '방패!', '#ffe27a', false); }
     if (t.state === 'guard' && front && !o.unblockable) {
       t.gBlk = true;
-      if (t.guardT < .22) {
+      if (t.guardT < .38) {
         play('perfect', .8); this.text(px, t.top - 10, '패링!', '#7fe9ff', true); this.hitstop = Math.max(this.hitstop, .09);
         this.fx.add({ k: 'parry', x: (px + t.face * 34) / 2, y: t.y / 2, opt: { height: 16 } });
         if (o.proj) { if (o.p) o.p.dead = true; t.cnt = .9; t.cntMul = 1.3; }
@@ -409,7 +410,7 @@ class Match {
       this.doSkill(f, dt, I);
     } else if (f.state === 'guard') {
       f.setAnim('idle'); f.guardT += dt; f.vx *= Math.exp(-10 * dt); f.stam -= 6 * dt;
-      if (!I.guard || f.stam <= 0) { if (f.guardT < .5 && !f.gBlk) f.guardLock = .4; f.state = 'idle'; f.t = 0; f.guardT = 0; }
+      if (!I.guard || f.stam <= 0) { if (f.guardT < .5 && !f.gBlk) f.guardLock = .25; f.state = 'idle'; f.t = 0; f.guardT = 0; }
     } else {
       // idle / run / air
       if (f.lock > 0) {
@@ -1065,13 +1066,31 @@ function buildSetup() {
   chipGroup($('#mapChips'), [['random', '무작위'], ...MAPS.map((m) => [m.id, m.name])], () => state.map, (v) => { state.map = v; });
   refreshSetup();
 }
+function setAuto(v) { // 위임: 내 캐릭터 조작을 AI에 맡기는 토글(PC 키 T, 버튼)
+  if (!match || !match.player) return; const p = match.player, on = v === undefined ? !p.ai : v;
+  if (on) p.ai = { t: 0, lvl: Math.max(1, state.ai), dir: 0, think: 0 }; else { p.ai = null; for (const k of Object.keys(ctrlP1)) if (k !== 'pressed') ctrlP1[k] = 0; ctrlP1.pressed = {}; }
+  const b = $('#auto'); b.classList.toggle('on', !!on); b.textContent = on ? '위임 중' : '위임';
+}
+const PBOX = {};
+function drawPortrait(cv, cid, maxSc) {
+  const m = SPRITE_META[cid], img = IMG[cid + '/idle']; if (!img || !img.width || !m) return;
+  let b = PBOX[cid];
+  if (!b) { // 첫 프레임의 불투명 영역을 구해 머리/무기가 잘리지 않게 맞춘다
+    b = { x0: 0, y0: 0, x1: m.fw, y1: m.fh };
+    try { const t = document.createElement('canvas'); t.width = m.fw; t.height = m.fh; const q = t.getContext('2d'); q.drawImage(img, 0, 0, m.fw, m.fh, 0, 0, m.fw, m.fh); const p = q.getImageData(0, 0, m.fw, m.fh).data; let x0 = m.fw, y0 = m.fh, x1 = 0, y1 = 0; for (let y = 0; y < m.fh; y++) for (let x = 0; x < m.fw; x++) if (p[(y * m.fw + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 >= x0) b = { x0, y0, x1: x1 + 1, y1: y1 + 1 }; } catch (e) { /* 읽기 불가 시 전체 프레임 */ }
+    PBOX[cid] = b;
+  }
+  const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  const sc = Math.min((cv.width - 10) / bw, (cv.height - 8) / bh, maxSc || 2.4);
+  x.drawImage(img, b.x0, b.y0, bw, bh, Math.round((cv.width - bw * sc) / 2), Math.round(cv.height - 4 - bh * sc), Math.round(bw * sc), Math.round(bh * sc));
+}
 function buildSelect() {
   const g = $('#charGrid'); g.innerHTML = '';
   CLASS_IDS.forEach((cid) => {
     const c = CLASSES[cid], m = SPRITE_META[cid];
     const d = document.createElement('div'); d.className = 'card' + (state.cls === cid ? ' sel' : ''); d.onclick = () => { state.cls = cid; buildSelect(); };
     const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-    const img = IMG[cid + '/idle']; if (img && img.width) { const sc = 1.9; x.drawImage(img, 0, 0, m.fw, m.fh, 60 - m.cx * sc, 112 - m.fy * sc, m.fw * sc, m.fh * sc); }
+    drawPortrait(cv, cid, 2.4);
     d.appendChild(cv);
     const stars = Object.entries(c.stats).map(([k, v]) => `<div class="st"><span>${k}</span><i style="width:${v * 18}px"></i></div>`).join('');
     d.insertAdjacentHTML('beforeend', `<h3>${c.name}</h3><p>${c.desc}</p>${stars}<p class="sk">스킬: ${c.skill.name} / ${c.skill2.name}</p>`);
@@ -1093,7 +1112,7 @@ function buildGear() {
   $('#gearInfo').textContent = `Lv.${s.level} · 골드 ${s.gold}G`;
   const left = document.createElement('div'); left.className = 'gv-left';
   const cv = document.createElement('canvas'); cv.width = 110; cv.height = 110; cv.className = 'gv-pic';
-  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; const im = IMG[state.cls + '/idle']; if (im && im.width) { const sc = 1.7, mm = SPRITE_META[state.cls] || {}; if (mm.fw) cx.drawImage(im, 0, 0, mm.fw, mm.fh, 55 - mm.cx * sc, 104 - mm.fy * sc, mm.fw * sc, mm.fh * sc); }
+  drawPortrait(cv, state.cls, 2.2);
   left.appendChild(cv);
   const slots = document.createElement('div'); slots.className = 'gv-slots';
   for (const slot of Object.keys(ITEMS)) {
@@ -1123,7 +1142,7 @@ function startMatch() {
     type: state.type, size: state.type === 'team' ? state.size : state.ffa, rule: state.rule, ai: state.ai, enemyClass: state.enemyClass, map, playerClass: state.cls, killTime: 120,
     mods: state.mode === 'rpg' ? rpgMods(state.save) : { hp: 1, dmg: 1, speed: 1, def: 0 }, aiMods: state.mode === 'rpg' ? levelMods(Math.max(1, state.save.level + state.ai - 1)) : null, playerName: state.mode === 'rpg' ? `Lv.${state.save.level}` : '나',
   };
-  fxl.clear(); match = new Match(cfg, fxl); { const b2 = document.querySelector('#touch [data-act=skill2]'); b2.classList.toggle('hide', !match.player.cls.skill2); b2.textContent = match.player.cls.skill2 ? match.player.cls.skill2.name : ''; } if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide');
+  fxl.clear(); match = new Match(cfg, fxl); { const b2 = document.querySelector('#touch [data-act=skill2]'); b2.classList.toggle('hide', !match.player.cls.skill2); b2.textContent = match.player.cls.skill2 ? match.player.cls.skill2.name : ''; } if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide'); $('#auto').classList.remove('hide'); setAuto(false);
 }
 function endMatch(m) {
   m.resultShown = true;
@@ -1157,7 +1176,7 @@ async function boot() {
   $('#backTitle').onclick = () => show('#title'); $('#backSetup').onclick = () => show('#setup');
   $('#go').onclick = startMatch; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
   $('#again').onclick = startMatch; $('#toMenu').onclick = () => { match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
-  $('#pause').onclick = () => { $('#pause').classList.add('hide'); match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
+  $('#auto').onclick = () => setAuto(); $('#pause').onclick = () => { $('#pause').classList.add('hide'); $('#auto').classList.add('hide'); match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
   $('#load').classList.add('hide'); show('#title'); requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   window.DEBUG = q.has('debug'); window.BOT = q.has('bot');
