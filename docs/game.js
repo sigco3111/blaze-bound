@@ -482,7 +482,7 @@ class Match {
   // --- 스킬 ---
   startSkill(f, I) {
     const id = f.cid; play('swing', .7, .8); if (f.cnt > 0 && f.useCnt <= 1) { f.useCnt = f.cntMul; f.cnt = 0; f.cntMul = 1; } f.atkSerial++;
-    f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.skillCd = f.cls.skill.cd * (1 - (f.mods.cdr || 0)); f.sk = { id, fired: false, wu: f.useCnt > 1 ? 0 : (id === 'brawler' ? .14 : id === 'assassin' ? .22 : .2) };
+    f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.skillCd = f.cls.skill.cd * (1 - (f.mods.cdr || 0)); f.sk = { id, fired: false, wu: f.useCnt > 1 ? 0 : (id === 'brawler' ? .32 : id === 'assassin' ? .30 : .2) };
     if (id === 'knight') { f.sk.dur = .75; f.setAnim('atk2', false); f.armor = true; }
     if (id === 'swordsman') { f.sk.dur = .5; f.setAnim('atk3', false); }
     if (id === 'spearman') { f.sk.dur = .5; f.setAnim('atk3', false); }
@@ -530,7 +530,7 @@ class Match {
   }
   startSkill2(f) {
     f.skill2Cd = f.cls.skill2.cd * (1 - (f.mods.cdr || 0)); f.atkSerial++;
-    const id = f.cid === 'swordsman' ? 'iai' : f.cid + '2', wu = { knight2: 0, spearman2: .28, brawler2: .22, mage2: .3, assassin2: 0 }[id] || 0;
+    const id = f.cid === 'swordsman' ? 'iai' : f.cid + '2', wu = { knight2: 0, spearman2: .38, brawler2: .36, mage2: .3, assassin2: 0 }[id] || 0;
     if (f.cnt > 0 && f.useCnt <= 1 && id !== 'iai' && id !== 'knight2' && id !== 'assassin2') { f.useCnt = f.cntMul; f.cnt = 0; f.cntMul = 1; }
     f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.sk = { id, dur: id === 'iai' ? .95 : id === 'knight2' ? .95 : id === 'assassin2' ? .5 : .7, wu: f.useCnt > 1 ? 0 : wu, trig: false, trigAt: 0, fired: false }; f.setAnim(id === 'assassin2' ? 'atk2' : 'atk3', false); f.at = 0; play('swing', .5, .6);
     if (id === 'assassin2') { f.vx = -f.face * 760; f.inv = Math.max(f.inv, .28); this.puff(f.x, f.y - 20, 14, '#8a7aa8'); this.text(f.x, f.top - 6, '연막', '#c9bfe8', false); }
@@ -543,7 +543,7 @@ class Match {
     if (f.t < (sk.wu || 0) + .1 && sk.wu > 0) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
     if (id === 'knight2') {
       f.vx *= Math.exp(-12 * dt); f.at = 0;
-      if (f.t > .42 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
+      if (f.t > .25 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
       if (f.t >= .6 && !sk.fired) { sk.fired = true; f.armor = false; hitBox(box(95), 22, [560, -140], .6, null, 'shield'); play('hitH', .8); this.shake = Math.max(this.shake, 5); }
       if (f.t >= .75) f.armor = false;
     } else if (id === 'spearman2') {
