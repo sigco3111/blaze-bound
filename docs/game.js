@@ -91,6 +91,16 @@ async function loadAssets(onProg) {
   jobs.push(loadImg('assets/spr/fx/spear.png').then((i) => { IMG.spear = i; }));
   let n = 0; jobs.forEach((j) => j.then(() => onProg && onProg(++n / jobs.length)));
   await Promise.all(jobs);
+  // 검사 공격 스프라이트에 그려진 큰 시안 베기 호는 몸과 맞는 상대를 가리므로 반투명 처리한다(몸 픽셀은 그대로)
+  for (const a of ['atk1', 'atk2', 'atk3']) {
+    const im = IMG['swordsman/' + a]; if (!im || !im.width) continue;
+    try {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 40 && ((p[i + 1] > 150 && p[i + 2] > 190 && p[i] < 170 && p[i + 2] - p[i] > 40) || (p[i] >= 250 && p[i + 1] >= 250 && p[i + 2] >= 250))) p[i + 3] = Math.round(p[i + 3] * .3);
+      x.putImageData(d, 0, 0); IMG['swordsman/' + a] = c;
+    } catch (e) { /* file:// 등에서 픽셀 읽기가 막히면 원본 유지 */ }
+  }
 }
 
 const PC = {};
