@@ -488,7 +488,11 @@ class Match {
   }
   fireProj(f, p) {
     let vy = 0; // 플레이어와 AI 모두 고지/저지 목표 쪽으로 투사체가 보정 조준된다(AI 전용 이점 방지)
-    { const t = this.nearestEnemy(f); if (t && sgn(t.x - f.x) === f.face && Math.abs(t.x - f.x) < 760) { const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); } }
+    { // 같은 높이에 맞힐 적이 이미 정면에 있으면 보정하지 않는다(의도한 상대를 가로채지 않도록). 없을 때만 앞쪽 가장 가까운 적을 조준.
+      const ahead = this.enemiesOf(f).filter((o) => sgn(o.x - f.x) === f.face && Math.abs(o.x - f.x) < 760);
+      const online = ahead.some((o) => p.y + p.r > o.y - o.hh && p.y - p.r < o.y);
+      if (ahead.length && !online) { const t = ahead.reduce((a, b) => (Math.abs(a.x - f.x) < Math.abs(b.x - f.x) ? a : b)); const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); }
+    }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
   updateProj(dt) {
     for (const p of this.proj) {
@@ -560,11 +564,16 @@ class Match {
       x.globalCompositeOperation = 'destination-out';
       for (let px = 0; px < p.w; px += 4) { const d = Math.floor(rr(px) * 3) * 4 + (rr(px + 1) > .86 ? 8 : 0); if (d) x.fillRect(px, SH - d, 4, d); }
       for (let k = 0; k < 3; k++) { x.fillRect(0, k * 4, 12 - k * 4, 4); x.fillRect(p.w - 12 + k * 4, k * 4, 12 - k * 4, 4); }
+      for (let k = 0; k < 2; k++) { const bx2 = 20 + Math.floor(rr(k * 9 + 3) * (p.w - 80)), bw2 = 8 + Math.floor(rr(k * 5 + 1) * 3) * 4, bh2 = 8 + Math.floor(rr(k * 7 + 2) * 2) * 4; x.fillRect(bx2, 0, bw2, bh2); x.fillRect(bx2 + 4, 0, Math.max(4, bw2 - 8), bh2 + 4); } // 윗면 파손 홈
       x.globalCompositeOperation = 'source-over';
       if (!wood) for (const cx of cols) { x.drawImage(T, 1 * 17, 0, 16, 16, Math.round(cx - 40), hh - 28, 32, 32 * 0 + 28 * 1.1 | 0); }
       x.filter = 'none'; x.globalCompositeOperation = 'source-atop';
       if (this.map === 'kiln') { let g = x.createLinearGradient(0, SH - 22, 0, SH + 4); g.addColorStop(0, 'rgba(255,120,30,0)'); g.addColorStop(1, 'rgba(255,150,40,.7)'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, SH - 22, c.width, 26); g = x.createLinearGradient(0, hh - 90, 0, hh); g.addColorStop(0, 'rgba(255,100,20,0)'); g.addColorStop(1, 'rgba(255,120,30,.6)'); x.fillStyle = g; x.fillRect(0, hh - 90, c.width, 90); }
       if (this.map === 'hollow') { x.globalAlpha = .22; x.fillStyle = '#a060ff'; x.fillRect(0, 0, c.width, 8); }
+      { // 맵별 윗면 덮개(이끼/눈/모래/재/이끼): 불규칙 높이로 윗면과 앞면 위쪽을 덮는다
+        const CV = { forest: ['#4c7a33', '#7aa84a'], canopy: ['#3f6b3a', '#6f9a4a'], tundra: ['#dfeaf2', '#b9d3e4'], grotto: ['#5db6c0', '#9be0e6'], mesa: ['#d8b574', '#ecd093'], sodium: ['#5d6150', '#8a8e70'], hollow: ['#6d46a8', '#a07ae0'], kiln: ['#5a2a1a', '#ff7a28'] }[this.map] || ['#555', '#888'];
+        for (let px = 0; px < p.w; px += 4) { const h = 6 + Math.floor(rr(px + 40) * 3) * 4 + (rr(px * 2 + 9) > .82 ? 8 : 0), edge = px < 12 || px > p.w - 16 ? 4 : 0; x.fillStyle = CV[0]; x.fillRect(px, 0, 4, Math.max(4, h - edge)); x.fillStyle = CV[1]; x.fillRect(px, 0, 4, Math.max(4, h - 6 - edge)); }
+      }
       { // 윗면 마감: 밝은 가장자리 선과 배경색에서 뽑은 잔돌/풀 점
         x.globalAlpha = .5; x.fillStyle = pc.glow; x.fillRect(4, 8, c.width - 8, 2);
         x.globalAlpha = .55; for (let px = 6; px < p.w - 6; px += 4) { const r2 = rr(px * 3 + 5); if (r2 > .55) { x.fillStyle = r2 > .8 ? pc.glow : pc.dark; x.fillRect(px, 6 - (r2 > .9 ? 4 : 0), 4, 4 + (r2 > .9 ? 4 : 0)); } }
