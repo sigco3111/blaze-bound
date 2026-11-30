@@ -921,24 +921,41 @@ function buildSelect() {
   });
 }
 
+let gearSlot = 'weapon';
+const GEAR_LBL = { hp: '체력', dmg: '공격', speed: '이동', def: '방어', cdr: '스킬 대기', stam: '가드', ls: '흡혈' };
+function gearDelta(s, slot, it) {
+  const m0 = rpgMods(s), m1 = rpgMods({ ...s, eq: { ...s.eq, [slot]: it.id } }); const out = [];
+  for (const k of Object.keys(GEAR_LBL)) { const d = (m1[k] || 0) - (m0[k] || 0); if (Math.abs(d) < 1e-6) continue; out.push(`${GEAR_LBL[k]} ${d > 0 ? '+' : ''}${Math.round(d * 100)}%`); }
+  return out.length ? out.join(' · ') : '변화 없음';
+}
 function buildGear() {
   const s = state.save; const el = $('#gearBody'); el.innerHTML = '';
   $('#gearInfo').textContent = `Lv.${s.level} · 골드 ${s.gold}G`;
+  const left = document.createElement('div'); left.className = 'gv-left';
+  const cv = document.createElement('canvas'); cv.width = 110; cv.height = 110; cv.className = 'gv-pic';
+  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; const im = IMG[state.cls + '/idle']; if (im && im.width) { const sc = 1.7, mm = SPRITE_META[state.cls] || {}; if (mm.fw) cx.drawImage(im, 0, 0, mm.fw, mm.fh, 55 - mm.cx * sc, 104 - mm.fy * sc, mm.fw * sc, mm.fh * sc); }
+  left.appendChild(cv);
+  const slots = document.createElement('div'); slots.className = 'gv-slots';
   for (const slot of Object.keys(ITEMS)) {
-    const col = document.createElement('div'); col.className = 'gcol'; col.innerHTML = `<h3>${SLOT_NAME[slot]}</h3>`;
-    ITEMS[slot].forEach((it) => {
-      const own = it.price === 0 || s.owned.includes(it.id), eq = s.eq[slot] === it.id;
-      const d = document.createElement('div'); d.className = 'item' + (eq ? ' eq' : '');
-      d.innerHTML = `<b>${it.name}</b><span>${it.d}</span>`;
-      const b = document.createElement('button'); b.className = 'chip';
-      if (eq) { b.textContent = '장착 중'; b.disabled = true; }
-      else if (own) { b.textContent = '장착'; b.onclick = () => { s.eq[slot] = it.id; storeSave(s); buildGear(); }; }
-      else { b.textContent = `${it.price}G 구매`; b.disabled = s.gold < it.price; b.onclick = () => { s.gold -= it.price; s.owned.push(it.id); s.eq[slot] = it.id; storeSave(s); play('coin', .8); buildGear(); }; }
-      d.appendChild(b); col.appendChild(d);
-    });
-    el.appendChild(col);
+    const cur = ITEMS[slot].find((x) => x.id === s.eq[slot]);
+    const b = document.createElement('button'); b.className = 'slot' + (slot === gearSlot ? ' on' : '');
+    b.innerHTML = `<span>${SLOT_NAME[slot]}</span><b>${cur ? cur.name : '-'}</b>`;
+    b.onclick = () => { gearSlot = slot; buildGear(); }; slots.appendChild(b);
   }
-  const m = rpgMods(s); $('#gearStat').textContent = `체력 x${m.hp.toFixed(2)} · 공격 x${m.dmg.toFixed(2)} · 이동 x${m.speed.toFixed(2)} · 방어 ${(m.def * 100).toFixed(0)}% · 스킬 대기 -${(m.cdr * 100).toFixed(0)}%`;
+  left.appendChild(slots); el.appendChild(left);
+  const col = document.createElement('div'); col.className = 'gv-list';
+  ITEMS[gearSlot].forEach((it) => {
+    const slot = gearSlot, own = it.price === 0 || s.owned.includes(it.id), eq = s.eq[slot] === it.id;
+    const d = document.createElement('div'); d.className = 'item' + (eq ? ' eq' : '') + (own ? '' : ' lock');
+    d.innerHTML = `<div class="it-t"><b>${it.name}</b><span>${it.d}</span><em>${eq ? '현재 장착' : '장착 시 ' + gearDelta(s, slot, it)}</em></div>`;
+    const b = document.createElement('button'); b.className = 'chip';
+    if (eq) { b.textContent = '장착 중'; b.disabled = true; }
+    else if (own) { b.textContent = '장착'; b.onclick = () => { s.eq[slot] = it.id; storeSave(s); buildGear(); }; }
+    else { b.textContent = `${it.price}G 구매`; b.disabled = s.gold < it.price; b.onclick = () => { s.gold -= it.price; s.owned.push(it.id); s.eq[slot] = it.id; storeSave(s); play('coin', .8); buildGear(); }; }
+    d.appendChild(b); col.appendChild(d);
+  });
+  el.appendChild(col);
+  const mm = rpgMods(s); $('#gearStat').textContent = `체력 x${mm.hp.toFixed(2)} · 공격 x${mm.dmg.toFixed(2)} · 이동 x${mm.speed.toFixed(2)} · 방어 ${(mm.def * 100).toFixed(0)}% · 스킬 대기 -${(mm.cdr * 100).toFixed(0)}%`;
 }
 function startMatch() {
   const map = state.map === 'random' ? MAPS[Math.floor(Math.random() * MAPS.length)].id : state.map;
