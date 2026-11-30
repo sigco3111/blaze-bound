@@ -234,7 +234,7 @@ class Match {
 
   // --- 효과 ---
   spark(x, y, face, big) {
-    this.fx.add({ k: big ? 'boss' : 'hit', x: x / 2, y: y / 2, flip: face < 0 });
+    this.fx.add({ k: 'hit', x: x / 2, y: y / 2, flip: face < 0 }); // 큰 타격도 작은 불꽃 이펙트(큰 호는 화면 가독성을 해침)
     for (let i = 0; i < (big ? 14 : 7); i++) this.parts.push({ x, y, vx: rnd(-1, 1) * 260 + face * 160, vy: rnd(-380, 60), life: rnd(.25, .5), t: 0, c: Math.random() < .5 ? '#fff' : '#ffd36b', s: rnd(2, 5) });
   }
   text(x, y, s, c = '#fff', big = false) { this.texts.push({ x, y, s, c, t: 0, big }); }
@@ -712,7 +712,7 @@ class Match {
     for (const f of list) if (!f.isPlayer) this.drawFighter(ctx, f);
     if (this.player) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 항상 맨 위
     for (const p of this.proj) this.drawProj(ctx, p);
-    ctx.save(); ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore();
+    ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
     ctx.globalAlpha = 1;
     for (const r of this.rings) { const k = r.t / .3; ctx.strokeStyle = r.c; ctx.globalAlpha = 1 - k; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, (r.big ? 40 : 18) + k * (r.big ? 110 : 34), 0, 7); ctx.stroke(); }
@@ -771,7 +771,7 @@ class Match {
   drawProj(ctx, p) {
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.face, 1); ctx.imageSmoothingEnabled = false;
     if (p.kind === 'wave') {
-      ctx.fillStyle = 'rgba(160,230,255,.9)'; ctx.beginPath(); ctx.moveTo(-10, -48); ctx.quadraticCurveTo(46, -20, 40, 0); ctx.quadraticCurveTo(46, 20, -10, 48); ctx.quadraticCurveTo(14, 0, -10, -48); ctx.fill();
+      ctx.globalAlpha = .75; ctx.fillStyle = 'rgba(160,230,255,.9)'; ctx.beginPath(); ctx.moveTo(-10, -48); ctx.quadraticCurveTo(46, -20, 40, 0); ctx.quadraticCurveTo(46, 20, -10, 48); ctx.quadraticCurveTo(14, 0, -10, -48); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-4, -34); ctx.quadraticCurveTo(30, -12, 28, 0); ctx.quadraticCurveTo(30, 12, -4, 34); ctx.quadraticCurveTo(10, 0, -4, -34); ctx.fill();
     } else if (p.kind === 'spear') {
       const im = IMG.spear; if (im && im.width) ctx.drawImage(im, 0, 0, 60, 20, -50, -14, 120, 40);
