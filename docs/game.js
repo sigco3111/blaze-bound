@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b13';
-import { FxLayer } from './fxlayer.js?v=b13';
+import { SPRITE_META } from './meta.js?v=b14';
+import { FxLayer } from './fxlayer.js?v=b14';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -33,7 +33,7 @@ const CLASSES = {
     skill: { name: '방패 돌진', cd: 6.5 }, skill2: { name: '방패 자세', cd: 9 },
   },
   swordsman: {
-    name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 950, speed: 330, jump: 900,
+    name: '검사', desc: '3연타 콤보와 검기. 균형 잡힌 만능형.', hp: 900, speed: 330, jump: 900,
     stats: { 체력: 3, 공격: 4, 속도: 4, 사거리: 3 }, kiter: false,
     atk: [
       { a: 'atk1', f: [4, 6], dmg: 24, reach: 105, kb: [240, -80], stun: .3, lunge: 140, rate: .04, wind: .10 },
@@ -43,26 +43,26 @@ const CLASSES = {
     skill: { name: '검기', cd: 5 }, skill2: { name: '발도 반격', cd: 8 },
   },
   spearman: {
-    name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 800, speed: 340, jump: 940,
+    name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 920, speed: 340, jump: 940,
     stats: { 체력: 3, 공격: 3, 속도: 4, 사거리: 5 }, kiter: true,
     atk: [
-      { a: 'atk1', f: [3, 3], dmg: 15, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
-      { a: 'atk2', f: [3, 3], dmg: 17, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
+      { a: 'atk1', f: [3, 3], dmg: 17, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
+      { a: 'atk2', f: [3, 3], dmg: 19, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
       { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058, wind: .20, heavy: true },
     ],
     skill: { name: '창 투척', cd: 5.5 }, skill2: { name: '장창 찌르기', cd: 6 },
   },
   brawler: {
-    name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1000, speed: 360, jump: 920,
+    name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1060, speed: 360, jump: 920,
     stats: { 체력: 4, 공격: 4, 속도: 5, 사거리: 1 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 5], dmg: 26, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048, wind: .07 },
+      { a: 'atk1', f: [4, 5], dmg: 28, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048, wind: .07 },
       { a: 'atk2', f: [4, 5], dmg: 40, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
     skill: { name: '승천권', cd: 7 }, skill2: { name: '잡기', cd: 9 },
   },
   mage: {
-    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 880, speed: 300, jump: 900,
+    name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 960, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
     atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true }],
     skill: { name: '화염구', cd: 6 }, skill2: { name: '화염 장판', cd: 10 },
@@ -88,7 +88,7 @@ CLASSES.king = {
   skill: { name: '왕의 호령', cd: 9 }, skill2: { name: '내려찍기', cd: 7 },
 };
 CLASSES.warlock = {
-  name: '흑마법사', desc: '느리지만 큰 암흑탄과 폭발. 순간이동으로 거리를 벌린다.', hp: 900, speed: 300, jump: 900,
+  name: '흑마법사', desc: '느리지만 큰 암흑탄과 폭발. 순간이동으로 거리를 벌린다.', hp: 860, speed: 300, jump: 900,
   stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
   atk: [{ a: 'atk1', f: [8, 8], dmg: 32, reach: 0, kb: [150, -40], stun: .3, lunge: 0, rate: .04, bolt: true, pk: 'dbolt', ps: 520 }],
   skill: { name: '암흑 폭발', cd: 6 }, skill2: { name: '순간이동', cd: 8 },
@@ -107,7 +107,7 @@ CLASSES.warrior = {
   name: '전사', desc: '검 한 자루의 균형형. 회전 베기와 도약베기로 싸운다.', hp: 1050, speed: 310, jump: 900,
   stats: { 체력: 4, 공격: 3, 속도: 3, 사거리: 3 }, kiter: false,
   atk: [
-    { a: 'atk1', f: [2, 2], dmg: 28, reach: 105, kb: [260, -90], stun: .3, lunge: 130, rate: .05, wind: .10 },
+    { a: 'atk1', f: [2, 2], dmg: 31, reach: 105, kb: [260, -90], stun: .3, lunge: 130, rate: .05, wind: .10 },
     { a: 'atk2', f: [2, 3], dmg: 40, reach: 130, kb: [480, -220], stun: .4, lunge: 170, rate: .055, wind: .24, heavy: true },
   ],
   skill: { name: '회전 베기', cd: 6.5 }, skill2: { name: '도약베기', cd: 9 },
@@ -994,6 +994,9 @@ class Match {
     if (ai.wantSkill2) { I.skill2 = 1; f.face = sgn(dx); ai.wantSkill2 = 0; }
     if (ai.wantJump) { I.jump = 1; ai.wantJump = 0; }
     if (ai.dropNow) { I.down = 1; I.jump = 1; ai.dropNow = 0; }
+    if (ai.grabT > 0) { ai.grabT -= dt; I.guard = 1; I.dir = 0; if (f.state === 'guard' && f.guardT > .1 && !(f.grabT > 0)) I.atk = 1; }
+    else if (L >= 1 && f.ground && f.state === 'idle' && ad < 80 && !t.dead && t.ground && (t.state === 'idle' || t.state === 'guard') && !(ai.grabCd > 0) && Math.random() < .012 * (L + 1)) { ai.grabT = .6; ai.grabCd = 4; }
+    if (ai.grabCd > 0) ai.grabCd -= dt;
     if (ai.wantDash) { I.dash = 1; I.dir = -sgn(dx) || 1; ai.wantDash = 0; }
     if (ai.wantGuard) { I.guard = 1; f.face = sgn(dx); if (f.state === 'guard') { ai.guardHold = (ai.guardHold || 0) + dt; } }
     if (f.state === 'guard') { I.guard = (ai.guardHold = (ai.guardHold || 0) + dt) < .6 ? 1 : 0; if (!I.guard) ai.guardHold = 0; }
