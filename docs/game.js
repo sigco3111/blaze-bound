@@ -11,7 +11,7 @@ const LAYOUTS = {
   deck: [{ x: 280, w: 720, y: 455 }, { x: 500, w: 280, y: 315 }, { x: 60, w: 150, y: 330 }, { x: 1070, w: 150, y: 330 }],
 };
 const MAP_LAYOUT = { forest: 'tiers', canopy: 'stairs', grotto: 'stairs', hollow: 'tower', kiln: 'tower', mesa: 'deck', sodium: 'deck', tundra: 'tiers' };
-const WALL_L = 50, WALL_R = W - 50;
+const WALL_L = 80, WALL_R = W - 80;
 const TEAM_COL = ['#4aa3ff', '#ff5a5a', '#5fd36b', '#ffd34a', '#c07bff', '#ff9a3c', '#3fe0d0', '#ff7bc0'];
 const MAPS = [
   { id: 'forest', name: '숲 공터' }, { id: 'canopy', name: '늪지 유적' }, { id: 'grotto', name: '수정 동굴' },
@@ -753,7 +753,7 @@ class Match {
     if (f.armor) { ctx.strokeStyle = 'rgba(255,220,120,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .8, f.hh * .6, 0, 0, 7); ctx.stroke(); }
     // 머리 위 정보
     if (!f.dead) {
-      const bw = f.isPlayer ? 84 : (this.fighters.length > 4 ? 40 : 56), bx = f.x - bw / 2, by = f.top - 22;
+      const bw = f.isPlayer ? 84 : (this.fighters.length > 4 ? 40 : 56), bx = f.x - bw / 2, by = f.top - 22 - (!f.isPlayer && this.fighters.length > 4 ? (this.fighters.indexOf(f) % 3) * 7 : 0);
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 8);
       ctx.fillStyle = f.hp / f.maxhp > .35 ? '#58d66b' : '#ff5a5a'; ctx.fillRect(bx, by, bw * f.hp / f.maxhp, 6);
       if (f.isPlayer || this.fighters.length <= 2) { ctx.textAlign = 'center'; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(f.name, f.x, by - 5); ctx.fillStyle = f.isPlayer ? '#fff36b' : f.color; ctx.fillText(f.name, f.x, by - 5); } else { ctx.fillStyle = f.color; ctx.fillRect(bx, by - 5, bw, 3); }
@@ -764,7 +764,7 @@ class Match {
   blit(ctx, f, anim, i, x, y, face, alpha = 1, tint, flash) {
     const img = IMG[f.cid + '/' + anim]; if (!img || !img.width) return; const m = f.meta;
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y)); ctx.scale(face, 1); ctx.imageSmoothingEnabled = false;
-    if (flash) ctx.filter = 'brightness(1.45)'; else if (tint) ctx.filter = `drop-shadow(0 0 0 ${f.color}) hue-rotate(40deg)`;
+    if (flash) ctx.filter = 'brightness(1.2) saturate(1.2)'; else if (tint) ctx.filter = `drop-shadow(0 0 0 ${f.color}) hue-rotate(40deg)`;
     const k = S * f.sc; ctx.drawImage(img, i * m.fw, 0, m.fw, m.fh, -m.cx * k, -m.fy * k, m.fw * k, m.fh * k);
     ctx.restore();
   }
