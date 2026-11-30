@@ -895,7 +895,13 @@ function chipGroup(el, opts, get, set) {
   el.innerHTML = '';
   opts.forEach(([v, label]) => { const b = document.createElement('button'); b.className = 'chip' + (get() === v ? ' sel' : ''); b.textContent = label; b.onclick = () => { set(v); chipGroup(el, opts, get, set); refreshSetup(); }; el.appendChild(b); });
 }
+function ruleText() {
+  if (state.rule === 'kill') return '쓰러져도 3초 뒤 부활합니다. 120초 동안 처치 수가 가장 많은 쪽이 승리하고, 같으면 무승부입니다.';
+  if (state.type === 'duel') return '체력이 먼저 0이 되면 그 라운드를 집니다. 먼저 2라운드를 이기면 승리합니다(최대 3라운드).';
+  return '한 번 쓰러지면 탈락합니다. 마지막까지 남은 ' + (state.type === 'team' ? '팀' : '한 명') + '이 승리하고, 내가 먼저 탈락하면 관전한 뒤 결과가 나옵니다.';
+}
 function refreshSetup() {
+  if ($('#ruleDesc')) $('#ruleDesc').textContent = ruleText();
   $('#sizeRow').classList.toggle('hide', state.type === 'duel');
   const opts = state.type === 'team' ? [[2, '2 : 2'], [3, '3 : 3'], [4, '4 : 4']] : [[3, '3명'], [4, '4명'], [5, '5명'], [6, '6명'], [7, '7명'], [8, '8명']];
   $('#sizeLabel').textContent = state.type === 'team' ? '팀 인원' : '참가 인원';
@@ -903,8 +909,8 @@ function refreshSetup() {
   chipGroup($('#sizeChips'), opts, get, set);
 }
 function buildSetup() {
-  chipGroup($('#typeChips'), [['duel', '결투 1 : 1'], ['team', '팀 대난투'], ['ffa', '개인 대난투']], () => state.type, (v) => { state.type = v; if (v === 'team' && state.size < 2) state.size = 2; if (v === 'ffa' && state.ffa < 3) state.ffa = 4; });
-  chipGroup($('#ruleChips'), [['elim', '탈락식'], ['kill', '부활 처치전']], () => state.rule, (v) => { state.rule = v; });
+  chipGroup($('#typeChips'), [['duel', '결투 1 : 1'], ['team', '팀 대난투'], ['ffa', '개인 대난투']], () => state.type, (v) => { state.type = v; refreshSetup(); if (v === 'team' && state.size < 2) state.size = 2; if (v === 'ffa' && state.ffa < 3) state.ffa = 4; });
+  chipGroup($('#ruleChips'), [['elim', '탈락식'], ['kill', '부활 처치전']], () => state.rule, (v) => { state.rule = v; refreshSetup(); });
   chipGroup($('#aiChips'), [[0, '쉬움'], [1, '보통'], [2, '어려움']], () => state.ai, (v) => { state.ai = v; });
   chipGroup($('#mapChips'), [['random', '무작위'], ...MAPS.map((m) => [m.id, m.name])], () => state.map, (v) => { state.map = v; });
   refreshSetup();
