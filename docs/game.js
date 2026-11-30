@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b9';
-import { FxLayer } from './fxlayer.js?v=b9';
+import { SPRITE_META } from './meta.js?v=b11';
+import { FxLayer } from './fxlayer.js?v=b11';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -339,7 +339,13 @@ class Match {
       if (t.guardT < .38) {
         play('perfect', .8); this.text(px, t.top - 10, '패링!', '#7fe9ff', true); this.hitstop = Math.max(this.hitstop, .09);
         this.fx.add({ k: 'parry', x: (px + t.face * 34) / 2, y: t.y / 2, opt: { height: 16 } });
-        if (o.proj) { if (o.p) o.p.dead = true; t.cnt = .9; t.cntMul = 1.3; }
+        if (o.proj) {
+          const p = o.p; if (p) {
+            if (p.refl) p.dead = true;
+            else { p.refl = 1; p.owner = t; p.team = t.team; p.mods = t.mods; p.vx = -p.vx * 1.15; p.vy = -p.vy * .5; p.face = -p.face; p.dmg = Math.round(p.dmg * 1.2); p.t = 0; p.life = Math.max(p.life, 1.2); p.hit = new Set([t.id]); this.text(px, t.top - 26, '반사!', '#7fe9ff', true); }
+          }
+          t.cnt = .9; t.cntMul = 1.3;
+        }
         else {
           if (a && !a.armor) { a.stun = .75; a.state = 'hit'; a.t = 0; a.vx = -dir * 220; this.cancelSkill(a); }
           if (a) a.expose = 1.0;
@@ -783,8 +789,8 @@ class Match {
       for (const o of this.fighters) {
         if (o.team === p.team || o.dead || p.hit.has(o.id)) continue; const b = o.box();
         if (p.x + p.r > b.l && p.x - p.r < b.r && p.y + p.r > b.t && p.y - p.r < b.b) {
-          p.hit.add(o.id); this.hurt(o, p.owner, p.dmg, [p.kb[0] * sgn(p.vx) * sgn(o.x - p.owner.x) * sgn(p.vx) * 1, p.kb[1]].map((v, i) => (i === 0 ? Math.abs(v) : v)), p.stun, { proj: true, p });
-          if (!p.pierce) { p.dead = true; if (p.boom) boom = true; }
+          p.hit.add(o.id); const ow0 = p.owner; this.hurt(o, p.owner, p.dmg, [p.kb[0] * sgn(p.vx) * sgn(o.x - p.owner.x) * sgn(p.vx) * 1, p.kb[1]].map((v, i) => (i === 0 ? Math.abs(v) : v)), p.stun, { proj: true, p });
+          if (p.owner !== ow0) { /* 반사됨 */ } else if (!p.pierce) { p.dead = true; if (p.boom) boom = true; }
         }
       }
       if (p.x < 20 || p.x > W - 20 || p.y > GROUND + 10 && p.kind === 'fire') { if (p.boom) boom = true; p.dead = true; }
@@ -1202,7 +1208,7 @@ function rpgMods(s) {
 
 // ---------- 앱 ----------
 const state = { mode: 'arcade', type: 'duel', size: 2, ffa: 4, rule: 'elim', ai: 1, map: 'random', cls: 'swordsman', save: loadSave() };
-let canvas, ctx, fxl, match = null, last = 0, running = false;
+let canvas, ctx, fxl, match = null, last = 0, running = false, quitAsk = false;
 const $ = (s) => document.querySelector(s);
 
 function resize() {
@@ -1331,7 +1337,7 @@ function endMatch(m) {
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
   if (match) {
-    match.update(dt); if (match.spectating) { match.update(dt); match.update(dt); } ctx.clearRect(0, 0, W, H); match.draw(ctx);
+    if (!quitAsk) match.update(dt); if (!quitAsk && match.spectating) { match.update(dt); match.update(dt); } ctx.clearRect(0, 0, W, H); match.draw(ctx);
   }
   requestAnimationFrame(loop);
 }
@@ -1347,7 +1353,9 @@ async function boot() {
   $('#backTitle').onclick = () => show('#title'); $('#backSetup').onclick = () => show('#setup');
   $('#go').onclick = startMatch; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
   $('#again').onclick = startMatch; $('#toMenu').onclick = () => { match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
-  $('#auto').onclick = () => setAuto(); $('#pause').onclick = () => { $('#pause').classList.add('hide'); $('#auto').classList.add('hide'); match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
+  $('#auto').onclick = () => setAuto(); $('#pause').onclick = () => { if (!match || quitAsk) return; quitAsk = true; releaseAllTouch(); $('#quitAsk').classList.remove('hide'); };
+  $('#quitNo').onclick = () => { quitAsk = false; $('#quitAsk').classList.add('hide'); last = performance.now(); };
+  $('#quitYes').onclick = () => { quitAsk = false; $('#quitAsk').classList.add('hide'); $('#pause').classList.add('hide'); $('#auto').classList.add('hide'); match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
   $('#load').classList.add('hide'); show('#title'); requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   window.DEBUG = q.has('debug'); window.BOT = q.has('bot');
