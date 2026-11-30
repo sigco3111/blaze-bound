@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b14';
-import { FxLayer } from './fxlayer.js?v=b14';
+import { SPRITE_META } from './meta.js?v=b15';
+import { FxLayer } from './fxlayer.js?v=b15';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -238,6 +238,13 @@ function play(group, vol = 1, rate = 1) {
 addEventListener('pointerdown', sfxInit, { once: true }); addEventListener('keydown', sfxInit, { once: true });
 
 // ---------- 유틸 ----------
+const ULT = {
+  knight: { n: '방패 강타', r: 260, both: 1, dmg: 70, kb: [820, -380] }, swordsman: { n: '일섬 참격', r: 430, dmg: 75, kb: [760, -300], fx: 'slash' },
+  spearman: { n: '창 일섬', r: 540, dmg: 70, kb: [700, -260], fx: 'thrust' }, brawler: { n: '승천 난무', r: 290, both: 1, dmg: 72, kb: [500, -700] },
+  mage: { n: '대폭발', r: 420, dmg: 75, kb: [700, -480] }, assassin: { n: '섬광 돌진', r: 340, dmg: 78, kb: [600, -300], dash: 220, fx: 'thrust' },
+  king: { n: '왕의 심판', r: 300, both: 1, dmg: 75, kb: [800, -420] }, warlock: { n: '암흑 폭풍', r: 420, both: 1, dmg: 72, kb: [700, -460] },
+  champion: { n: '투사의 일격', r: 270, both: 1, dmg: 72, kb: [820, -300] }, warrior: { n: '대지 가르기', r: 310, both: 1, dmg: 72, kb: [760, -400] },
+};
 const ITEM_DEF = { heal: { n: '회복', c: '#5be08a', l: '+' }, speed: { n: '신속', c: '#ffd34a', l: '속' }, guard: { n: '방어', c: '#6ab0ff', l: '방' }, bomb: { n: '폭탄', c: '#ff7a4a', l: '폭', held: 1 }, beam: { n: '광선검', c: '#c69bff', l: '검', held: 1 } };
 const ITEM_KEYS = Object.keys(ITEM_DEF);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -392,19 +399,24 @@ class Match {
     }
   }
   addScore(k) { const key = this.cfg.type === 'ffa' ? k.team : k.team; this.scores[key] = (this.scores[key] || 0) + 1; }
-  gain(t, a, dmg) { if (a && a !== t && !a.dead) a.gauge = Math.min(100, (a.gauge || 0) + dmg * .35); t.gauge = Math.min(100, (t.gauge || 0) + dmg * .25); }
+  gain(t, a, dmg) { if (a && a !== t && !a.dead && !(a.sk && a.sk.id === 'ult')) a.gauge = Math.min(100, (a.gauge || 0) + dmg * .35); t.gauge = Math.min(100, (t.gauge || 0) + dmg * .25); }
+  ultBox(f) { const u = ULT[f.cid] || ULT.knight; return u.both ? { l: f.x - u.r, r: f.x + u.r } : (f.face > 0 ? { l: f.x - 30, r: f.x + u.r } : { l: f.x - u.r, r: f.x + 30 }); }
   startUlt(f) {
     f.gauge = 0; f.state = 'skill'; f.t = 0; f.hitSet = new Set(); f.sk = { id: 'ult', fired: false, wu: .65, dur: 1.2 }; f.setAnim(f.cls.atk[f.cls.atk.length - 1].a, false); f.atkSerial++;
-    this.text(f.x, f.top - 22, '필살기!', '#ff5a4a', true); play('perfect', .9, .7);
+    this.text(f.x, f.top - 22, (ULT[f.cid] || ULT.knight).n + '!', '#ff5a4a', true); play('perfect', .9, .7);
   }
   doUlt(f, dt) {
-    const sk = f.sk; f.vx *= Math.exp(-12 * dt); f.at = Math.min(f.at, .01);
+    const sk = f.sk; f.vx *= Math.exp(-12 * dt); f.at = Math.min(f.at, .01); if (!sk.sfx) { sk.sfx = 1; }
     if (f.t < sk.wu) { f.tele = 2; f.teleLeft = sk.wu - f.t; f.setAnim(f.cls.atk[f.cls.atk.length - 1].a, false); f.at = 0; return; }
     if (!sk.fired) {
       sk.fired = true; play('hitH', 1); this.shake = Math.max(this.shake, 16); this.zoomT = .3; this.zx = f.x; this.zy = f.y - f.hh / 2;
-      for (const dx of [-1, 1]) this.fx.add({ k: 'boss', x: (f.x + dx * 110) / 2, y: (f.y - f.hh * .4) / 2, flip: dx < 0 });
-      this.fx.add({ k: 'spin', x: f.x / 2, y: f.y / 2 - 6, flip: false });
-      for (const o of this.enemiesOf(f)) if (!o.dead && Math.abs(o.x - f.x) < 280 && Math.abs(o.y - f.y) < 170) { this.hurt(o, f, 70, [760, -420], .7, { unblockable: true }); }
+      const u = ULT[f.cid] || ULT.knight, bx = this.ultBox(f), yy = (f.y - f.hh * .4) / 2;
+      if (u.dash) { const nx = clamp(f.x + f.face * u.dash, WALL_L + 20, WALL_R - 20); f.x = nx; this.fx.add({ k: 'blink', x: f.x / 2, y: f.y / 2 }); }
+      if (u.fx === 'slash') { for (let i = 0; i < 3; i++) this.fx.add({ k: 'slash2', x: (f.x + f.face * (90 + i * 120)) / 2, y: yy, flip: f.face < 0 }); }
+      else if (u.fx === 'thrust') { for (let i = 0; i < 3; i++) this.fx.add({ k: 'thrust', x: (f.x + f.face * (80 + i * 150)) / 2, y: yy, flip: f.face < 0 }); }
+      else if (u.both) { for (const dx of [-1, 1]) for (let i = 0; i < 2; i++) this.fx.add({ k: 'boss', x: (f.x + dx * (80 + i * (u.r - 100))) / 2, y: yy, flip: dx < 0 }); this.fx.add({ k: 'spin', x: f.x / 2, y: f.y / 2 - 6, flip: false }); }
+      else { for (let i = 0; i < 3; i++) this.fx.add({ k: 'boss', x: (f.x + f.face * (120 + i * 120)) / 2, y: yy, flip: f.face < 0 }); }
+      for (const o of this.enemiesOf(f)) if (!o.dead && o.x > bx.l && o.x < bx.r && Math.abs(o.y - f.y) < 170) { this.hurt(o, f, u.dmg, u.kb, .7, { unblockable: true }); }
     }
     if (f.t > sk.dur) { f.state = 'idle'; f.t = 0; f.sk = null; }
   }
@@ -772,7 +784,7 @@ class Match {
     }
     this.items = this.items.filter((i) => !i.got && i.t < 25);
   }
-  ultAI(f) { const t = this.nearestEnemy(f); return !!t && Math.abs(t.x - f.x) < 240 && Math.abs(t.y - f.y) < 120 && Math.random() < .03; }
+  ultAI(f) { const t = this.nearestEnemy(f), ub = this.ultBox(f); return !!t && t.x > ub.l + 20 && t.x < ub.r - 20 && Math.abs(t.y - f.y) < 120 && Math.random() < .03; }
   faceNear(f) { const t = this.nearestEnemy(f); if (t && Math.abs(t.x - f.x) > 6) f.face = sgn(t.x - f.x); }
   itemAIWants(f) { const t = this.nearestEnemy(f); if (!t) return false; const d = Math.abs(t.x - f.x); return sgn(t.x - f.x) === f.face && d > 120 && d < 520 && Math.abs(t.y - f.y) < 120 && Math.random() < .05; }
   useItem(f) {
@@ -1028,7 +1040,7 @@ class Match {
     }
     for (const it of this.items) { const d = ITEM_DEF[it.k], b = Math.sin(it.t * 4) * 3; ctx.fillStyle = '#2a2230'; ctx.fillRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.strokeStyle = d.c; ctx.lineWidth = 3; ctx.strokeRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.fillStyle = d.c; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.l, it.x, it.y - 12 + b); }
     for (const f of this.fighters) if (f.held && !f.dead) { const d = ITEM_DEF[f.held]; ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; const tx = d.n + (f.heldN > 1 ? ' x' + f.heldN : '') + ' [공격]'; ctx.strokeText(tx, f.x, f.top - 30); ctx.fillStyle = d.c; ctx.fillText(tx, f.x, f.top - 30); }
-    for (const f of this.fighters) if (f.sk && f.sk.id === 'ult' && f.t < f.sk.wu && !f.dead) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(f.x - 280, f.y - 170, 560, 170); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.10)'; ctx.fillRect(f.x - 280, f.y - 170, 560, 170); }
+    for (const f of this.fighters) if (f.sk && f.sk.id === 'ult' && f.t < f.sk.wu && !f.dead) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); const ub = this.ultBox(f); ctx.strokeRect(ub.l, f.y - 170, ub.r - ub.l, 170); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.10)'; ctx.fillRect(ub.l, f.y - 170, ub.r - ub.l, 170); }
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
