@@ -517,8 +517,8 @@ class Match {
     const key = this.map + '|' + p.x + '|' + p.y + '|' + p.w; PCACHE = PCACHE || {};
     let c = PCACHE[key]; const T = IMG.tiles;
     if (!c && T && T.width) {
-      const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = this.map === 'canopy' ? 4 : 6, RO = wood ? 5 : 0;
-      const filt = { tundra: 'saturate(.55) brightness(1.1)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.7) brightness(1.0)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
+      const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = this.map === 'canopy' ? 4 : 6, RO = ((wood && !ice) || this.map === 'mesa') ? 5 : 0;
+      const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'saturate(.85) brightness(1.08)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
       const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
       const t = (col, row, dx, dy, dw = 32) => x.drawImage(T, col * 17, row * 17, 16, 16, Math.round(dx), Math.round(dy), Math.ceil(dw), 32);
@@ -546,7 +546,7 @@ class Match {
       for (let px = 0; px < p.w; px += 4) { const d = Math.floor(rr(px) * 3) * 4 + (rr(px + 1) > .86 ? 8 : 0); if (d) x.fillRect(px, SH - d, 4, d); }
       for (let k = 0; k < 3; k++) { x.fillRect(0, k * 4, 12 - k * 4, 4); x.fillRect(p.w - 12 + k * 4, k * 4, 12 - k * 4, 4); }
       x.globalCompositeOperation = 'source-over';
-      for (const cx of cols) { x.drawImage(T, 1 * 17, 0, 16, 16, Math.round(cx - 40), hh - 28, 32, 32 * 0 + 28 * 1.1 | 0); }
+      if (!wood) for (const cx of cols) { x.drawImage(T, 1 * 17, 0, 16, 16, Math.round(cx - 40), hh - 28, 32, 32 * 0 + 28 * 1.1 | 0); }
       x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .3; x.fillStyle = pc.base; x.fillRect(0, 0, c.width, c.height);
       PCACHE[key] = c;
     }
