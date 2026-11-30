@@ -139,7 +139,7 @@ function bindTouch() {
 // ---------- 효과음 (Kenney CC0) ----------
 const SFX = { ctx: null, buf: {}, on: true, last: {}, vol: 0.6 };
 const SFX_GROUPS = {
-  swing: ['knifeSlice', 'knifeSlice2', 'drawKnife1', 'drawKnife2', 'drawKnife3'],
+  swing: ['knifeSlice', 'knifeSlice2'],
   hitL: ['impactMetal_light_000', 'impactMetal_light_001', 'impactMetal_light_002'],
   hitP: ['impactPunch_medium_000', 'impactPunch_medium_001'],
   hitH: ['impactPunch_heavy_000', 'impactPunch_heavy_001', 'impactPlate_heavy_000'],
