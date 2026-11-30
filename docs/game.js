@@ -64,7 +64,7 @@ const CLASSES = {
   mage: {
     name: '마법사', desc: '마력탄 연사와 폭발하는 화염구. 몸은 약하다.', hp: 880, speed: 300, jump: 900,
     stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-    atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true, wind: .10 }],
+    atk: [{ a: 'atk1', f: [4, 4], dmg: 22, reach: 0, kb: [140, -40], stun: .3, lunge: 0, rate: .05, bolt: true }],
     skill: { name: '화염구', cd: 6 }, skill2: { name: '화염 장판', cd: 10 },
   },
   assassin: {
@@ -476,7 +476,7 @@ class Match {
     if (I.dash && f.dashCd <= 0 && te > dur * .35) { f.state = 'dash'; f.t = 0; f.dashCd = .85; f.face = I.dir || f.face; return; }
     if (te >= dur) {
       if (f.queued && f.atkIdx + 1 < f.cls.atk.length) this.startAttack(f, f.atkIdx + 1);
-      else { f.state = 'idle'; f.t = 0; f.atkRest = .08; if (f.atkIdx + 1 >= f.cls.atk.length) f.lock = Math.max(f.lock, .22); }
+      else { f.state = 'idle'; f.t = 0; f.atkRest = .08; if (f.cls.atk.length > 1 && f.atkIdx + 1 >= f.cls.atk.length) f.lock = Math.max(f.lock, .22); }
     }
   }
   // --- 스킬 ---
