@@ -542,15 +542,14 @@ class Match {
           x.lineCap = 'butt'; for (const sd of [-1, 1]) { x.strokeStyle = 'rgb(' + drk + ')'; x.lineWidth = 10; x.beginPath(); x.moveTo(cx + sd * bw / 2, by + 62); x.lineTo(cx + sd * (bw / 2 + 46), by + 6); x.stroke(); x.strokeStyle = 'rgb(' + mid + ')'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx + sd * bw / 2, by + 62); x.lineTo(cx + sd * (bw / 2 + 46), by + 6); x.stroke(); }
           x.fillStyle = 'rgb(' + drk + ')'; x.beginPath(); x.moveTo(bx - 12, hh - 4); x.lineTo(bx - 4, hh - 30); x.lineTo(bx + bw + 4, hh - 30); x.lineTo(bx + bw + 12, hh - 4); x.closePath(); x.fill(); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(bx - 4, hh - 30, bw + 8, 4);
         } else {
-          // 석조 버팀벽: 판 아래에서 바닥으로 넓어지는 사다리꼴 벽체(블록 줄눈 포함)로 받쳐, 가는 막대 대신 구조물로 읽히게 한다.
-          const wt = Math.min(p.w * .34, 84), wb = wt + 34, y0 = SH - 4, y1 = hh - 2;
+          // 석조 버팀벽: 판과 같은 타일 몸체를 이음새 없이 이어 붙이고, 아래로 약간만 넓어지게 한다.
+          const wt = Math.min(p.w * .3, 76), wb = wt + 16, y0 = SH - 4, y1 = hh - 2;
           x.save(); x.beginPath(); x.moveTo(cx - wt / 2, y0); x.lineTo(cx + wt / 2, y0); x.lineTo(cx + wb / 2, y1); x.lineTo(cx - wb / 2, y1); x.closePath(); x.clip();
-          for (let yy = y0; yy < y1; yy += 32) for (let xx = cx - wb / 2 - 16; xx < cx + wb / 2 + 16; xx += 32) { const k = Math.abs(Math.sin(xx * 12.9 + yy * 7.3) * 4375.5) % 1; t(2 + Math.floor(k * 3), 6, xx + ((yy / 32) % 2 ? 16 : 0), yy); }
-          x.fillStyle = 'rgba(30,20,12,.42)'; x.fillRect(cx - wb / 2 - 4, y0, wb + 8, y1 - y0); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(cx + wt / 2 - 6, y0, 60, y1 - y0); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(cx - wb / 2, y0, 10, y1 - y0);
-          x.fillStyle = 'rgba(0,0,0,.22)'; for (let yy = y0 + 30; yy < y1; yy += 32) x.fillRect(cx - wb / 2, yy, wb, 2);
-          const gg = x.createLinearGradient(0, y1 - 46, 0, y1); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = gg; x.fillRect(cx - wb / 2, y1 - 46, wb, 46);
+          for (let yy = y0 - 8; yy < y1; yy += 32) for (let xx = cx - wb / 2 - 16; xx < cx + wb / 2 + 16; xx += 31) { const k = Math.abs(Math.sin(xx * 12.9 + yy * 7.3) * 4375.5) % 1; x.drawImage(T, (17 + Math.floor(k * 3)) * 17, (3 + RO) * 17, 16, 16, Math.round(xx), yy, 32, 32); }
+          const sg = x.createLinearGradient(cx - wb / 2, 0, cx + wb / 2, 0); sg.addColorStop(0, 'rgba(255,255,255,.10)'); sg.addColorStop(.35, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.34)'); x.fillStyle = sg; x.fillRect(cx - wb / 2, y0, wb, y1 - y0);
+          const tg = x.createLinearGradient(0, y0, 0, y0 + 26); tg.addColorStop(0, 'rgba(0,0,0,.42)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = tg; x.fillRect(cx - wb / 2, y0, wb, 26);
+          const gg = x.createLinearGradient(0, y1 - 36, 0, y1); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.4)'); x.fillStyle = gg; x.fillRect(cx - wb / 2, y1 - 36, wb, 36);
           x.restore();
-          x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(cx - wt / 2 - 2, y0, 2, 14); x.fillRect(cx + wt / 2, y0, 2, 14);
         }
       }
       const n = Math.max(1, Math.round((p.w - 64) / 32)), mw = (p.w - 64) / n;
@@ -566,6 +565,10 @@ class Match {
       x.filter = 'none'; x.globalCompositeOperation = 'source-atop';
       if (this.map === 'kiln') { let g = x.createLinearGradient(0, SH - 22, 0, SH + 4); g.addColorStop(0, 'rgba(255,120,30,0)'); g.addColorStop(1, 'rgba(255,150,40,.7)'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, SH - 22, c.width, 26); g = x.createLinearGradient(0, hh - 90, 0, hh); g.addColorStop(0, 'rgba(255,100,20,0)'); g.addColorStop(1, 'rgba(255,120,30,.6)'); x.fillStyle = g; x.fillRect(0, hh - 90, c.width, 90); }
       if (this.map === 'hollow') { x.globalAlpha = .22; x.fillStyle = '#a060ff'; x.fillRect(0, 0, c.width, 8); }
+      { // 윗면 마감: 밝은 가장자리 선과 배경색에서 뽑은 잔돌/풀 점
+        x.globalAlpha = .5; x.fillStyle = pc.glow; x.fillRect(4, 8, c.width - 8, 2);
+        x.globalAlpha = .55; for (let px = 6; px < p.w - 6; px += 4) { const r2 = rr(px * 3 + 5); if (r2 > .55) { x.fillStyle = r2 > .8 ? pc.glow : pc.dark; x.fillRect(px, 6 - (r2 > .9 ? 4 : 0), 4, 4 + (r2 > .9 ? 4 : 0)); } }
+        x.globalAlpha = 1; }
       x.globalAlpha = .3; x.fillStyle = pc.base; x.fillRect(0, 0, c.width, c.height);
       PCACHE[key] = c;
     }
