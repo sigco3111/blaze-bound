@@ -896,9 +896,9 @@ function chipGroup(el, opts, get, set) {
   opts.forEach(([v, label]) => { const b = document.createElement('button'); b.className = 'chip' + (get() === v ? ' sel' : ''); b.textContent = label; b.onclick = () => { set(v); chipGroup(el, opts, get, set); refreshSetup(); }; el.appendChild(b); });
 }
 function ruleText() {
-  if (state.rule === 'kill') return '쓰러져도 3초 뒤 부활합니다. 120초 동안 처치 수가 가장 많은 쪽이 승리하고, 같으면 무승부입니다.';
+  if (state.rule === 'kill') return '쓰러져도 3초 뒤 부활합니다. 120초 동안 처치 수가 가장 많은 쪽이 승리하고, 같으면 무승부입니다. 타격 정지 중에는 경기 시간도 멈춰 실제 시간은 더 걸립니다.';
   if (state.type === 'duel') return '체력이 먼저 0이 되면 그 라운드를 집니다. 먼저 2라운드를 이기면 승리합니다(최대 3라운드).';
-  return '한 번 쓰러지면 탈락합니다. 마지막까지 남은 ' + (state.type === 'team' ? '팀' : '한 명') + '이 승리하고, 내가 먼저 탈락하면 관전한 뒤 결과가 나옵니다.';
+  return state.type === 'team' ? '한 번 쓰러지면 탈락합니다. 한 팀만 남을 때까지 이어지며, 마지막 생존 팀이 승리합니다. 내가 먼저 탈락하면 관전한 뒤 결과가 나옵니다.' : '한 번 쓰러지면 탈락합니다. 마지막 생존자 한 명이 승리합니다. 내가 먼저 탈락하면 관전한 뒤 결과가 나옵니다.';
 }
 function refreshSetup() {
   if ($('#ruleDesc')) $('#ruleDesc').textContent = ruleText();
