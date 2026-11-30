@@ -925,7 +925,9 @@ let gearSlot = 'weapon';
 const GEAR_LBL = { hp: '체력', dmg: '공격', speed: '이동', def: '방어', cdr: '스킬 대기', stam: '가드', ls: '흡혈' };
 function gearDelta(s, slot, it) {
   const m0 = rpgMods(s), m1 = rpgMods({ ...s, eq: { ...s.eq, [slot]: it.id } }); const out = [];
-  for (const k of Object.keys(GEAR_LBL)) { const d = (m1[k] || 0) - (m0[k] || 0); if (Math.abs(d) < 1e-6) continue; const v = Math.round((k === 'cdr' ? -d : d) * 100); out.push(`${GEAR_LBL[k]} ${v > 0 ? '+' : ''}${v}%`); }
+  const X = (v) => 'x' + v.toFixed(2), P = (v) => Math.round(v * 100) + '%', C = (v) => '-' + Math.round(v * 100) + '%';
+  const F = { hp: X, dmg: X, speed: X, stam: X, def: P, ls: P, cdr: C };
+  for (const k of Object.keys(GEAR_LBL)) { if (Math.abs((m1[k] || 0) - (m0[k] || 0)) < 1e-6) continue; out.push(`${GEAR_LBL[k]} ${F[k](m0[k] || 0)}→${F[k](m1[k] || 0)}`); }
   return out.length ? out.join(' · ') : '변화 없음';
 }
 function buildGear() {
