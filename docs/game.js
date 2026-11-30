@@ -289,7 +289,7 @@ class Match {
   }
   onDodge(t, a, o) {
     t.dodgedAt = this.time; t.cnt = 1.1; t.cntMul = 1.35; t.lock = 0;
-    if (!o.proj) { a.expose = .9; a.lock = Math.max(a.lock, .25); }
+    if (!o.proj) a.expose = .9;
     this.text(t.x, t.top - 10, '회피!', '#9ff0ff', true); play('move', .6, 1.5);
     this.fx.add({ k: 'blink', x: t.x / 2, y: t.y / 2 });
   }
@@ -822,7 +822,7 @@ class Match {
     const i = this.frameOf(f, anim, f.at, loop);
     const al = f.dead && f.state === 'dead' && f.t > 1.5 ? clamp(1 - (f.t - 1.5) / 1) : 1;
     if (this.cfg.rule === 'kill' && f.dead) { this.blit(ctx, f, anim, i, f.x, f.y, f.face, al * .8); return; }
-    const blink = f.inv > 0 && !f.dead && Math.floor(f.inv * 20) % 2 === 0 && f.inv < 1.5 && f.state !== 'dash';
+    const blink = f.inv > 0 && !f.dead && Math.floor(f.inv * 20) % 2 === 0 && f.inv < 1.5 && f.state !== 'dash' && !(f.sk && f.sk.id === 'iai');
     this.blit(ctx, f, anim, i, f.x, f.y, f.face, blink ? .45 : al, false, f.flash > 0);
     if (f.state === 'guard') { ctx.strokeStyle = 'rgba(140,210,255,.85)'; ctx.fillStyle = 'rgba(120,190,255,.18)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(f.x + f.face * 14, f.y - f.hh * .5, f.hw * .9, f.hh * .62, 0, 0, 7); ctx.fill(); ctx.stroke(); }
     if (f.state === 'skill' && f.sk && f.sk.id === 'iai' && !f.sk.trig) { ctx.strokeStyle = 'rgba(190,245,255,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x + f.face * 10, f.y - f.hh * .95); ctx.lineTo(f.x + f.face * (f.hw * .5 + 46), f.y - f.hh * .5); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke(); }
