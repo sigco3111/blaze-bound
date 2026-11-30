@@ -368,7 +368,7 @@ class Match {
         return false;
       }
       play('guard', .8); t.stam -= dmg * 1.3; dmg *= .3; t.vx += dir * 140;
-      this.rings.push({ x: px + t.face * 30, y: py, t: 0, c: '#9bd4ff' }); this.spark(px + t.face * 36, py, -dir, false);
+      this.rings.push({ x: px + t.face * 30, y: py, t: 0, c: '#9bd4ff', k: 'shield', dir: t.face }); this.spark(px + t.face * 36, py, -dir, false);
       if (t.stam <= 0) { t.stam = 0; t.state = 'hit'; t.t = 0; t.stun = 1.0; this.text(px, t.top - 10, '가드 브레이크!', '#ff9a3c', true); t.vx = dir * 260; }
       t.hp -= dmg; this.gain(t, a, dmg); this.afterHit(t, a, dmg);
       return true;
@@ -517,7 +517,7 @@ class Match {
           const tg = this.enemiesOf(f).find((o) => !o.dead && o.inv <= 0 && o.ground && sgn(o.x - f.x) === f.face && Math.abs(o.x - f.x) < f.hw / 2 + 85 && Math.abs(o.y - f.y) < 60 && !(o.state === 'skill' && o.armor));
           if (tg) {
             const td = I.dir || f.face; tg.x = f.x + f.face * (f.hw / 2 + 30); play('hitH', 1);
-            this.text(tg.x, tg.top - 10, '가드캔슬!', '#ff9a3c', true); this.hitstop = Math.max(this.hitstop, .08); this.rings.push({ x: tg.x, y: tg.y - tg.hh * .5, t: 0, c: '#ff9a3c', big: 1 }); this.puff(tg.x, tg.y - tg.hh * .5, 10, '#ff9a3c');
+            this.text(tg.x, tg.top - 10, '가드캔슬!', '#ff9a3c', true); this.hitstop = Math.max(this.hitstop, .08); this.rings.push({ x: tg.x, y: tg.y - tg.hh * .5, t: 0, c: '#ff9a3c', big: 1, k: 'break' }); this.puff(tg.x, tg.y - tg.hh * .5, 10, '#ff9a3c');
             this.hurt(tg, f, 16, [520 * (td === f.face ? 1 : 1), -330], .55, { unblockable: true }); if (td !== f.face) tg.vx = td * 620;
             if (tg.state === 'guard') { tg.state = 'hit'; tg.t = 0; }
             f.state = 'idle'; f.t = 0; f.guardT = 0; f.guardLock = .15;
@@ -1102,6 +1102,27 @@ class Match {
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+    for (const r of this.rings) {
+      const ra = clamp(1 - r.t / .3, 0, 1), rr = (r.big ? 44 : 24) * (.5 + r.t * 3);
+      ctx.globalAlpha = ra; ctx.lineCap = 'round';
+      if (r.k === 'shield') {
+        const d = r.dir || 1, a0 = d > 0 ? -1.1 : Math.PI - 1.1, a1 = d > 0 ? 1.1 : Math.PI + 1.1, rad = 30 + r.t * 26;
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(r.x, r.y, rad, a0, a1); ctx.stroke();
+        ctx.strokeStyle = r.c; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(r.x, r.y, rad, a0, a1); ctx.stroke();
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.fillStyle = r.c;
+        ctx.beginPath(); ctx.moveTo(r.x + d * (rad + 6), r.y - 17); ctx.lineTo(r.x + d * (rad + 22), r.y - 10); ctx.lineTo(r.x + d * (rad + 22), r.y + 7); ctx.lineTo(r.x + d * (rad + 14), r.y + 19); ctx.lineTo(r.x + d * (rad + 6), r.y + 7); ctx.closePath(); ctx.stroke(); ctx.fill();
+      } else if (r.k === 'break') {
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, 7); ctx.stroke();
+        ctx.strokeStyle = r.c; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, 7); ctx.stroke();
+        const g = rr * .95;
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(r.x - g, r.y - g); ctx.lineTo(r.x + g, r.y + g); ctx.moveTo(r.x + g, r.y - g); ctx.lineTo(r.x - g, r.y + g); ctx.stroke();
+        ctx.strokeStyle = '#ffe9c8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(r.x - g, r.y - g); ctx.lineTo(r.x + g, r.y + g); ctx.moveTo(r.x + g, r.y - g); ctx.lineTo(r.x - g, r.y + g); ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, 7); ctx.stroke();
+        ctx.strokeStyle = r.c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, 7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    }
     ctx.globalAlpha = 1;
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
