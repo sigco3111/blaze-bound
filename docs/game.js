@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b33';
-import { FxLayer } from './fxlayer.js?v=b33';
+import { SPRITE_META } from './meta.js?v=b34';
+import { FxLayer } from './fxlayer.js?v=b34';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -90,7 +90,7 @@ CLASSES.king = {
 CLASSES.warlock = {
   name: '흑마법사', desc: '느리지만 큰 암흑탄과 폭발. 순간이동으로 거리를 벌린다.', hp: 860, speed: 300, jump: 900,
   stats: { 체력: 1, 공격: 5, 속도: 3, 사거리: 5 }, kiter: true,
-  atk: [{ a: 'atk1', f: [8, 8], dmg: 32, reach: 0, kb: [150, -40], stun: .3, lunge: 0, rate: .04, bolt: true, pk: 'dbolt', ps: 520 }],
+  atk: [{ a: 'atk1', f: [8, 8], dmg: 28, reach: 0, kb: [150, -40], stun: .2, lunge: 0, rate: .04, bolt: true, pk: 'dbolt', ps: 520 }],
   skill: { name: '암흑 폭발', cd: 6 }, skill2: { name: '순간이동', cd: 8 },
 };
 CLASSES.champion = {
