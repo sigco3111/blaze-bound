@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b3';
-import { FxLayer } from './fxlayer.js?v=b3';
+import { SPRITE_META } from './meta.js?v=b4';
+import { FxLayer } from './fxlayer.js?v=b4';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
