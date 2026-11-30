@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b25';
-import { FxLayer } from './fxlayer.js?v=b25';
+import { SPRITE_META } from './meta.js?v=b27';
+import { FxLayer } from './fxlayer.js?v=b27';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -640,6 +640,7 @@ class Match {
     if (f.t < sk.wu + .1) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
     if (f.t >= sk.wu && !sk.go) {
       sk.go = true;
+      { const KC = { knight: '#9fc6ff', brawler: '#ffb04a', assassin: '#b08cff', champion: '#ffd34a', warlock: '#b25cff' }[id]; if (KC) { this.rings.push({ x: f.x + f.face * 40, y: f.y - f.hh * .5, t: 0, c: KC, big: id === 'warlock' ? 1 : 0 }); this.puff(f.x + f.face * 50, f.y - f.hh * .5, id === 'warlock' ? 14 : 8, KC); if (id === 'warlock') { this.fx.add({ k: 'heal', x: (f.x + f.face * 50) / 2, y: (f.y - f.hh * .5) / 2 }); play('swing', .8, .6); } } }
       if (id === 'brawler') { f.vy = -820; f.ground = false; f.vx = f.face * 120; }
       if (id === 'assassin') {
         const tg = this.nearestEnemy(f);
@@ -787,14 +788,14 @@ class Match {
   updateVents(dt) {
     if (this.cfg.map === 'canopy' && !this.iceMsg) { this.iceMsg = 1; this.text(W / 2, 140, '진흙탕: 느려짐', '#d9b27a', true); }
     if (this.cfg.map === 'tundra' && !this.iceMsg) { this.iceMsg = 1; this.text(W / 2, 140, '빙판! 미끄러움', '#9fe3ff', true); }
-    if (this.cfg.map !== 'kiln') return;
+    if (this.cfg.map !== 'kiln' && this.cfg.map !== 'sodium') return;
     this.ventT -= dt;
-    if (this.ventT <= 0) { this.ventT = rnd(9, 13); this.vents.push({ x: rnd(220, W - 220), t: 0, hit: false }); this.text(W / 2, 140, '분출 경고!', '#ff7a4a', true); }
+    if (this.ventT <= 0) { this.ventT = rnd(9, 13); this.vents.push({ x: rnd(220, W - 220), t: 0, hit: false }); this.text(W / 2, 140, this.cfg.map === 'sodium' ? '포격 경고!' : '분출 경고!', '#ff7a4a', true); }
     for (const v of this.vents) {
       v.t += dt;
       if (v.t >= 1.4 && !v.hit) {
         v.hit = true; play('hitH', 1, .7); this.shake = Math.max(this.shake, 10); this.fx.add({ k: 'boss', x: v.x / 2, y: (GROUND - 30) / 2, flip: false });
-        for (const o of this.fighters) if (!o.dead && Math.abs(o.x - v.x) < 55 && o.inv <= 0) { this.hurt(o, null, 38, [0, -760], .6, { unblockable: true }); o.vy = -820; o.ground = false; }
+        for (const o of this.fighters) if (!o.dead && Math.abs(o.x - v.x) < 55 && o.inv <= 0) { this.hurt(o, null, this.cfg.map === 'sodium' ? 34 : 38, [0, -760], .6, { unblockable: true }); o.vy = -820; o.ground = false; }
       }
     }
     this.vents = this.vents.filter((v) => v.t < 2);
@@ -851,7 +852,7 @@ class Match {
   }
   explode(p) {
     this.fx.add({ k: 'boss', x: p.x / 2, y: p.y / 2, flip: false }); this.shake = Math.max(this.shake, 10);
-    this.rings.push({ x: p.x, y: p.y, t: 0, c: '#ffb04a', big: 1 });
+    this.rings.push({ x: p.x, y: p.y, t: 0, c: p.kind === 'dark' ? '#b25cff' : '#ffb04a', big: 1 });
     for (const o of this.fighters) {
       if (o.team === p.team || o.dead || p.hit.has(o.id)) continue;
       const dx = o.x - p.x, dy = (o.y - o.hh / 2) - p.y; if (Math.hypot(dx, dy) < p.boom + o.hw) this.hurt(o, p.owner, p.dmg * .6, [380 * sgn(dx), -300], .4);
@@ -1082,7 +1083,7 @@ class Match {
     if (this.wind) { const w = this.wind, on = w.t > 1.2 && w.t < 4.2; ctx.strokeStyle = on ? 'rgba(255,235,190,.85)' : 'rgba(255,235,190,.4)'; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const yy = 90 + ((i * 97) % 480), xx = (((i * 211 + w.t * (on ? 900 : 200) * w.dir) % W) + W) % W; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + w.dir * (on ? 70 : 30), yy); ctx.stroke(); } }
     for (const v of this.vents) {
       if (v.t < 1.4) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(v.x - 55, 0, 110, GROUND); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,' + (.06 + .1 * Math.abs(Math.sin(v.t * 8))) + ')'; ctx.fillRect(v.x - 55, 0, 110, GROUND); }
-      else for (let i = 0; i < 5; i++) this.fx.follow('campfire', 'v' + this.vents.indexOf(v) + '_' + i, v.x / 2, (GROUND - i * 110) / 2, false, {});
+      else if (this.cfg.map === 'kiln') for (let i = 0; i < 5; i++) this.fx.follow('campfire', 'v' + this.vents.indexOf(v) + '_' + i, v.x / 2, (GROUND - i * 110) / 2, false, {});
     }
     for (const it of this.items) { const d = ITEM_DEF[it.k], b = Math.sin(it.t * 4) * 3; ctx.fillStyle = '#2a2230'; ctx.fillRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.strokeStyle = d.c; ctx.lineWidth = 3; ctx.strokeRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.fillStyle = d.c; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.l, it.x, it.y - 12 + b); }
     for (const f of this.fighters) if (f.held && !f.dead) { const d = ITEM_DEF[f.held]; ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; const tx = d.n + (f.heldN > 1 ? ' x' + f.heldN : '') + ' [공격]'; ctx.strokeText(tx, f.x, f.top - 30); ctx.fillStyle = d.c; ctx.fillText(tx, f.x, f.top - 30); }
