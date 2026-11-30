@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b15';
-import { FxLayer } from './fxlayer.js?v=b15';
+import { SPRITE_META } from './meta.js?v=b16';
+import { FxLayer } from './fxlayer.js?v=b16';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -280,7 +280,7 @@ class Fighter {
 // ---------- 매치 ----------
 class Match {
   constructor(cfg, fx) {
-    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = []; this.items = []; this.itemT = 6; this.spBtn = document.querySelector('#touch [data-act=special]'); this.spOn = null;
+    PLATFORMS = LAYOUTS[MAP_LAYOUT[cfg.map] || 'tiers']; this.cfg = cfg; this.fx = fx; this.fighters = []; this.proj = []; this.zones = []; this.parts = []; this.texts = []; this.rings = []; this.items = []; this.itemT = 6; this.vents = []; this.ventT = 7; this.spBtn = document.querySelector('#touch [data-act=special]'); this.spOn = null;
     this.map = cfg.map; this.time = 0; this.hitstop = 0; this.shake = 0; this.over = false; this.phase = 'intro'; this.phaseT = 0;
     this.round = 1; this.wins = {}; this.msg = ''; this.msgT = 0; this.timeLeft = cfg.rule === 'kill' ? cfg.killTime : 0;
     this.scores = {};
@@ -432,7 +432,7 @@ class Match {
     const active = this.phase === 'fight';
     for (const f of this.fighters) this.updateFighter(f, dt, active);
     this.separate(dt);
-    this.updateProj(dt); this.updateZones(dt); if (active) this.updateItems(dt); if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
+    this.updateProj(dt); this.updateZones(dt); if (active) { this.updateItems(dt); this.updateVents(dt); } if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
     this.fx.update(dt * 1000);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 0 : 900) * dt; }
     this.parts = this.parts.filter((p) => p.t < p.life);
@@ -762,6 +762,19 @@ class Match {
       if (ahead.length && !online) { const t = ahead.reduce((a, b) => (Math.abs(a.x - f.x) < Math.abs(b.x - f.x) ? a : b)); const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); }
     }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
+  updateVents(dt) {
+    if (this.cfg.map !== 'kiln') return;
+    this.ventT -= dt;
+    if (this.ventT <= 0) { this.ventT = rnd(9, 13); this.vents.push({ x: rnd(220, W - 220), t: 0, hit: false }); this.text(W / 2, 140, '분출 경고!', '#ff7a4a', true); }
+    for (const v of this.vents) {
+      v.t += dt;
+      if (v.t >= 1.4 && !v.hit) {
+        v.hit = true; play('hitH', 1, .7); this.shake = Math.max(this.shake, 10); this.fx.add({ k: 'boss', x: v.x / 2, y: (GROUND - 30) / 2, flip: false });
+        for (const o of this.fighters) if (!o.dead && Math.abs(o.x - v.x) < 55 && o.inv <= 0) { this.hurt(o, null, 38, [0, -760], .6, { unblockable: true }); o.vy = -820; o.ground = false; }
+      }
+    }
+    this.vents = this.vents.filter((v) => v.t < 2);
+  }
   updateItems(dt) {
     this.itemT -= dt;
     if (this.itemT <= 0) { this.itemT = rnd(9, 13); if (this.items.length < 2) { const k = ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)]; this.items.push({ k, x: rnd(180, W - 180), y: -20, vy: 0, t: 0 }); } }
@@ -1037,6 +1050,10 @@ class Match {
       const act = z.t >= z.arm, l = z.x - z.w / 2;
       if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
       else { const zi = this.zones.indexOf(z), fade = Math.min(1, (z.arm + z.life - z.t) / .6); if (fade > .05) for (let i = -1; i <= 1; i++) this.fx.follow('campfire', 'z' + zi + '_' + i, (z.x + i * z.w * .32) / 2, z.y / 2 + 6, false, {}); }
+    }
+    for (const v of this.vents) {
+      if (v.t < 1.4) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(v.x - 55, 0, 110, GROUND); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,' + (.06 + .1 * Math.abs(Math.sin(v.t * 8))) + ')'; ctx.fillRect(v.x - 55, 0, 110, GROUND); }
+      else for (let i = 0; i < 5; i++) this.fx.follow('campfire', 'v' + this.vents.indexOf(v) + '_' + i, v.x / 2, (GROUND - i * 110) / 2, false, {});
     }
     for (const it of this.items) { const d = ITEM_DEF[it.k], b = Math.sin(it.t * 4) * 3; ctx.fillStyle = '#2a2230'; ctx.fillRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.strokeStyle = d.c; ctx.lineWidth = 3; ctx.strokeRect(it.x - 18, it.y - 38 + b, 36, 36); ctx.fillStyle = d.c; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.l, it.x, it.y - 12 + b); }
     for (const f of this.fighters) if (f.held && !f.dead) { const d = ITEM_DEF[f.held]; ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; const tx = d.n + (f.heldN > 1 ? ' x' + f.heldN : '') + ' [공격]'; ctx.strokeText(tx, f.x, f.top - 30); ctx.fillStyle = d.c; ctx.fillText(tx, f.x, f.top - 30); }
