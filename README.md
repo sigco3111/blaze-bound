@@ -21,6 +21,7 @@ A/D 이동 · W 점프(공중에서 한 번 더) · S+W 발판 내려가기 · �
 ## 라이선스와 출처
 - 코드: 라이선스 파일은 아직 지정하지 않았습니다(소유자가 정합니다).
 - 캐릭터 스프라이트: LuizMelo 팩(Hero Knight, Fantasy Warrior, Huntress, Martial Hero 1-2, Wizard Pack). Hero Knight와 Huntress는 팩 License.txt에서 CC0 확인, 나머지는 판매 페이지 표기 기준.
+- 신규 4직업 스프라이트(왕/흑마법사/투사/전사): LuizMelo Medieval King Pack, Evil Wizard 3, Martial Hero 3, Medieval Warrior Pack. Evil Wizard 3과 Martial Hero 3은 팩 License.txt에서 CC0 확인, 왕/전사 팩은 zip에 라이선스 파일이 없어 판매 페이지의 CC0 표기 기준(미확인 한계).
 - 발판 타일: Kenney Roguelike Caves & Dungeons (CC0) `docs/assets/tiles/`
 - 효과음: Kenney Impact Sounds, RPG Audio (CC0) `docs/assets/sfx/`
 - 배경 8종: AI로 생성한 이미지

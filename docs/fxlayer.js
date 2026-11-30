@@ -9,6 +9,7 @@ import * as slash2 from './pfx/fx/melee/double-slash.js';
 import * as thrust from './pfx/fx/melee/thrust.js';
 import * as blunt from './pfx/fx/impacts/blunt-hit.js';
 import * as shield from './pfx/fx/impacts/shield-block.js';
+import * as spin from './pfx/fx/melee/spin-slash.js';
 import * as blink from './pfx/fx/arcane/blink-out.js';
 
 import * as fireball from './pfx/fx/fire/fireball.js';
@@ -18,7 +19,7 @@ import * as orb from './pfx/fx/arcane/arcane-orb.js';
 import * as dshield from './pfx/fx/holy/divine-shield.js';
 
 const LOOPS = { fireball, campfire, disc, orb, dshield };
-const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe, parry, slash2, blink, thrust, blunt, shield };
+const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe, parry, slash2, blink, thrust, blunt, shield, spin };
 const MAX = 14;
 export class FxLayer {
     constructor(w, h) {
