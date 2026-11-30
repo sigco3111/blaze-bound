@@ -48,7 +48,7 @@ const CLASSES = {
     atk: [
       { a: 'atk1', f: [3, 3], dmg: 15, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
       { a: 'atk2', f: [3, 3], dmg: 17, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
-      { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058, wind: .16, heavy: true },
+      { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058, wind: .20, heavy: true },
     ],
     skill: { name: '창 투척', cd: 5.5 }, skill2: { name: '장창 찌르기', cd: 6 },
   },
@@ -73,7 +73,7 @@ const CLASSES = {
     atk: [
       { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .07 },
       { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05, wind: .07 },
-      { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055, wind: .20, heavy: true },
+      { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055, wind: .30, heavy: true },
     ],
     skill: { name: '그림자 이동', cd: 5.5 }, skill2: { name: '연막 후퇴', cd: 8 },
   },
@@ -543,7 +543,7 @@ class Match {
     if (f.t < (sk.wu || 0) + .1 && sk.wu > 0) { f.tele = 2; f.teleLeft = sk.wu + .1 - f.t; }
     if (id === 'knight2') {
       f.vx *= Math.exp(-12 * dt); f.at = 0;
-      if (f.t > .25 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
+      if (f.t > .22 && f.t < .6) { f.tele = 2; f.teleLeft = .6 - f.t; }
       if (f.t >= .6 && !sk.fired) { sk.fired = true; f.armor = false; hitBox(box(95), 22, [560, -140], .6, null, 'shield'); play('hitH', .8); this.shake = Math.max(this.shake, 5); }
       if (f.t >= .75) f.armor = false;
     } else if (id === 'spearman2') {
