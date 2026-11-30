@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b11';
-import { FxLayer } from './fxlayer.js?v=b11';
+import { SPRITE_META } from './meta.js?v=b12';
+import { FxLayer } from './fxlayer.js?v=b12';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let PLATFORMS = []; let PCACHE = null;
@@ -337,8 +337,8 @@ class Match {
     if (t.state === 'guard' && front && !o.unblockable) {
       t.gBlk = true;
       if (t.guardT < .38) {
-        play('perfect', .8); this.text(px, t.top - 10, '패링!', '#7fe9ff', true); this.hitstop = Math.max(this.hitstop, .09);
-        this.fx.add({ k: 'parry', x: (px + t.face * 34) / 2, y: t.y / 2, opt: { height: 16 } });
+        play('perfect', 1, .9); play('hitH', .8, 1.3); this.text(px, t.top - 10, '완벽 패링!', '#7fe9ff', true); this.hitstop = Math.max(this.hitstop, .16); this.shake = Math.max(this.shake, 9); this.zoomT = .22; this.zx = px + t.face * 30; this.zy = py;
+        this.fx.add({ k: 'parry', x: (px + t.face * 34) / 2, y: t.y / 2, opt: { height: 30 } }); this.fx.add({ k: 'boss', x: (px + t.face * 46) / 2, y: (t.y - t.hh * .5) / 2, flip: t.face < 0 });
         if (o.proj) {
           const p = o.p; if (p) {
             if (p.refl) p.dead = true;
@@ -347,9 +347,9 @@ class Match {
           t.cnt = .9; t.cntMul = 1.3;
         }
         else {
-          if (a && !a.armor) { a.stun = .75; a.state = 'hit'; a.t = 0; a.vx = -dir * 220; this.cancelSkill(a); }
-          if (a) a.expose = 1.0;
-          t.cnt = 1.2; t.cntMul = 1.5;
+          if (a && !a.armor) { a.stun = 1.0; a.state = 'hit'; a.t = 0; a.vx = -dir * 260; this.cancelSkill(a); }
+          if (a) { a.expose = 1.2; const pd = Math.min(40, 14 + dmg * .4); this.hurt(a, t, pd, [220, -140], 1.0, { unblockable: true, parryDmg: true }); this.text(a.x, a.top - 24, '패링 피해 ' + Math.round(pd), '#ffe27a', false); }
+          t.cnt = 1.4; t.cntMul = 1.8;
         }
         this.rings.push({ x: px + t.face * 30, y: py, t: 0, c: '#7fe9ff' }); t.stam = Math.min(t.stamMax, t.stam + 30);
         return false;
