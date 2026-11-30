@@ -71,8 +71,8 @@ const CLASSES = {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .07 },
-      { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05, wind: .07 },
+      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05, wind: .12 },
+      { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05, wind: .12 },
       { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055, wind: .30, heavy: true },
     ],
     skill: { name: '그림자 이동', cd: 5.5 }, skill2: { name: '연막 후퇴', cd: 8 },
