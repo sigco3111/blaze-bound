@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b32';
-import { FxLayer } from './fxlayer.js?v=b32';
+import { SPRITE_META } from './meta.js?v=b33';
+import { FxLayer } from './fxlayer.js?v=b33';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -1218,7 +1218,15 @@ class Match {
     if (!isTouch() && !keyHelp) { ctx.fillStyle = 'rgba(9,13,24,.8)'; ctx.fillRect(W - 148, H - 40, 132, 24); ctx.fillStyle = '#eee'; ctx.textAlign = 'left'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[H 가이드 보기]', W - 140, H - 23); }
     // 플레이어 하단
     const p = this.player;
-    if (p) {
+    const ms = document.querySelector('#mobileStatus');
+    if (ms) {
+      ms.classList.toggle('hide', !p || !isTouch() || !!document.querySelector('.screen:not(.hide)'));
+      if (p && isTouch()) {
+        const k = p.skillCd > 0 ? p.skillCd.toFixed(1) + '초' : '사용 가능', a = p.auxMsgT > 0 ? '발동!' : p.skill2Cd > 0 ? p.skill2Cd.toFixed(1) + '초' : '사용 가능';
+        ms.innerHTML = `<div class="gauges"><span class="g">지구력 <progress max="100" value="${p.sta}"></progress>${p.tired > 0 ? ' 지침!' : ''}</span><span class="g">가드 <progress class="guardbar" max="${p.stamMax}" value="${p.stam}"></progress></span></div><div>${p.cls.skill.name}: ${k}</div><div class="aux">${p.cls.skill2.name}: ${a}</div><div class="tip">${AUX_HELP[p.cid]}</div>`;
+      }
+    }
+    if (p && !isTouch()) {
       const x = isTouch() ? 170 : 24, y = H - 48; ctx.textAlign = 'left';
       ctx.font = '16px Galmuri11, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y - 38, 370, 72); ctx.fillStyle = '#bff3ff'; ctx.font = '13px Galmuri11, sans-serif'; ctx.fillText('[I] ' + AUX_HELP[p.cid], x + 6, y - 23); ctx.fillStyle = p.tired > 0 ? (Math.floor(this.time * 10) % 2 ? '#ff5a5a' : '#8a2a2a') : '#ffd34a'; ctx.fillRect(x + 6, y - 8, 120 * clamp(p.sta, 0, 100) / 100, 6); ctx.strokeStyle = '#653'; ctx.strokeRect(x + 6, y - 8, 120, 6); ctx.fillStyle = '#ccc'; ctx.font = '12px Galmuri11, sans-serif'; ctx.fillText(p.tired > 0 ? '지구력 (지침!)' : '지구력', x + 134, y - 3); ctx.font = '16px Galmuri11, sans-serif';
       ctx.fillStyle = '#9bd4ff'; ctx.fillRect(x + 6, y + 6, 120 * p.stam / p.stamMax, 6); ctx.strokeStyle = '#345'; ctx.strokeRect(x + 6, y + 6, 120, 6);
@@ -1299,7 +1307,7 @@ function resize() {
   const sc = Math.min(innerWidth / W, innerHeight / H);
   canvas.style.width = W * sc + 'px'; canvas.style.height = H * sc + 'px';
 }
-function show(id) { document.querySelectorAll('.screen').forEach((e) => e.classList.add('hide')); if (id) $(id).classList.remove('hide'); $('#touch').classList.toggle('hide', id !== null || !isTouch()); }
+function show(id) { if (id) $('#mobileStatus').classList.add('hide'); document.querySelectorAll('.screen').forEach((e) => e.classList.add('hide')); if (id) $(id).classList.remove('hide'); $('#touch').classList.toggle('hide', id !== null || !isTouch()); }
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !window.__touchSeen) { window.__touchSeen = true; if (match && !$('#touch').classList.contains('hide') === false && document.querySelector('.screen:not(.hide)') === null) $('#touch').classList.remove('hide'); } }, true);
 function isTouch() { return matchMedia('(pointer:coarse)').matches || window.__touchSeen || new URLSearchParams(location.search).has('touch'); }
 
