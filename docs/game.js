@@ -592,7 +592,7 @@ class Match {
       if (f.cls.kiter && ad < 520 && Math.random() < .5) ai.wantAtk = 1;
       if (f.skillCd <= 0 && ad < 560 && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
       if (t.state === 'atk' || t.state === 'skill') { if (ad < 170 && Math.random() < [.1, .3, .5][L]) { if (Math.random() < .6) ai.wantGuard = 1; else ai.wantDash = 1; } }
-      ai.goX = null; ai.route = null;
+      if (f.ground) { ai.goX = null; ai.route = null; }
       if (f.ground && Math.abs(dy) > 70) {
         const nx = this.nextNode(f, t);
         if (nx !== null) {
