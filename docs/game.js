@@ -520,7 +520,7 @@ class Match {
     const key = this.map + '|' + p.x + '|' + p.y + '|' + p.w; PCACHE = PCACHE || {};
     let c = PCACHE[key]; const T = IMG.tiles;
     if (!c && T && T.width) {
-      const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = this.map === 'canopy' ? 4 : 6, RO = ((wood && !ice) || this.map === 'mesa') ? 5 : 0;
+      const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = 6, RO = ((wood && !ice) || this.map === 'mesa') ? 5 : 0;
       const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.75) saturate(.9) brightness(1.1)', hollow: 'sepia(1) hue-rotate(225deg) saturate(1.3) brightness(.5)', sodium: 'sepia(.35) brightness(.58) saturate(.9)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
       const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
