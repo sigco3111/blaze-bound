@@ -334,6 +334,7 @@ class Match {
       } else { this.finish(this.player && w === this.player.team); }
     }
   }
+  get spectating() { return !!(this.player && this.player.dead && this.player.state === 'dead' && !this.over && this.cfg.rule !== 'kill' && this.phase === 'fight'); }
   endMatchKill() {
     let best = -1, bt = null, tie = false;
     for (const k of Object.keys(this.scores)) { if (this.scores[k] > best) { best = this.scores[k]; bt = +k; tie = false; } else if (this.scores[k] === best) tie = true; }
@@ -711,6 +712,7 @@ class Match {
     for (const f of list) this.drawShadow(ctx, f);
     for (const f of list) if (!f.isPlayer) this.drawFighter(ctx, f);
     if (this.player) this.drawFighter(ctx, this.player); // 다인전에서 내 캐릭터가 겹침에 가려지지 않도록 항상 맨 위
+    if (this.spectating) { ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 22px Galmuri11, sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#000'; ctx.strokeText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.fillStyle = '#fff'; ctx.fillText('탈락 · 관전 중 (빠르게 진행)', W / 2, 130); ctx.restore(); }
     for (const p of this.proj) this.drawProj(ctx, p);
     ctx.save(); ctx.globalAlpha = .72; ctx.scale(2, 2); this.fx.draw(ctx); ctx.restore(); ctx.globalAlpha = 1;
     for (const p of this.parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
@@ -983,7 +985,7 @@ function endMatch(m) {
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
   if (match) {
-    match.update(dt); ctx.clearRect(0, 0, W, H); match.draw(ctx);
+    match.update(dt); if (match.spectating) { match.update(dt); match.update(dt); } ctx.clearRect(0, 0, W, H); match.draw(ctx);
   }
   requestAnimationFrame(loop);
 }
