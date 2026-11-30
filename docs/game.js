@@ -137,14 +137,44 @@ addEventListener('keyup', (e) => {
   const still = Object.keys(KEYMAP).some((k) => KEYMAP[k] === a && KEYS[k]);
   if (!still) setAct(a, touchHeld[a] ? true : false);
 });
+const tState = {}; // act -> 눌린 pointerId 집합
+function relAct(act) { touchHeld[act] = 0; const still = Object.keys(KEYMAP).some((k) => KEYMAP[k] === act && KEYS[k]); if (!still) setAct(act, false); }
+function releaseAllTouch() { // 포커스 이탈·멀티터치 꼬임 대비 전체 해제
+  for (const k of Object.keys(tState)) tState[k].clear();
+  document.querySelectorAll('#touch [data-act]').forEach((b) => { b.classList.remove('on'); relAct(b.dataset.act); });
+  stickReset();
+}
+const STK = { id: null, cx: 0, cy: 0, R: 1, jumpArm: true };
+function stickReset() { STK.id = null; STK.jumpArm = true; for (const a of ['left', 'right', 'down']) relAct(a); touchHeld.jump = 0; const k = document.getElementById('knob'); if (k) k.style.transform = 'translate(-50%,-50%)'; }
+function stickMove(e) {
+  const dx = e.clientX - STK.cx, dy = e.clientY - STK.cy, R = STK.R, d = Math.hypot(dx, dy) || 1, m = Math.min(d, R * .9);
+  const k = document.getElementById('knob'); k.style.transform = `translate(calc(-50% + ${dx / d * m}px),calc(-50% + ${dy / d * m}px))`;
+  const dz = R * .22; // 아날로그 느낌: 중앙 데드존 밖으로 기울이면 그 방향으로 이동
+  const L = dx < -dz, Rr = dx > dz, D = dy > R * .45, U = dy < -R * .45;
+  for (const [a, v] of [['left', L], ['right', Rr], ['down', D]]) { if (v) { touchHeld[a] = 1; setAct(a, true); } else relAct(a); }
+  if (U) { if (STK.jumpArm) { STK.jumpArm = false; setAct('jump', true); touchHeld.jump = 1; setTimeout(() => relAct('jump'), 90); } } else if (dy > -R * .25) STK.jumpArm = true;
+}
 function bindTouch() {
+  const root = document.getElementById('touch');
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
+  root.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  root.addEventListener('selectstart', (e) => e.preventDefault());
+  root.addEventListener('dragstart', (e) => e.preventDefault());
+  document.addEventListener('contextmenu', (e) => { if (match) e.preventDefault(); });
   document.querySelectorAll('#touch [data-act]').forEach((b) => {
-    const act = b.dataset.act;
-    const on = (e) => { e.preventDefault(); touchHeld[act] = 1; setAct(act, true); b.classList.add('on'); };
-    const off = (e) => { e.preventDefault(); touchHeld[act] = 0; const still = Object.keys(KEYMAP).some((k) => KEYMAP[k] === act && KEYS[k]); if (!still) setAct(act, false); b.classList.remove('on'); };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    const act = b.dataset.act; tState[act] = tState[act] || new Set();
+    const set = tState[act];
+    const on = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ } set.add(e.pointerId); touchHeld[act] = 1; setAct(act, true); b.classList.add('on'); };
+    const off = (e) => { e.preventDefault(); set.delete(e.pointerId); if (set.size === 0) { b.classList.remove('on'); relAct(act); } };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   });
+  const st = document.getElementById('stick');
+  st.addEventListener('pointerdown', (e) => { e.preventDefault(); if (STK.id !== null) return; const r = st.getBoundingClientRect(); STK.id = e.pointerId; STK.cx = r.left + r.width / 2; STK.cy = r.top + r.height / 2; STK.R = r.width / 2; try { st.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ } stickMove(e); });
+  st.addEventListener('pointermove', (e) => { if (e.pointerId === STK.id) { e.preventDefault(); stickMove(e); } });
+  const se = (e) => { if (e.pointerId === STK.id) stickReset(); };
+  st.addEventListener('pointerup', se); st.addEventListener('pointercancel', se); st.addEventListener('lostpointercapture', se);
+  addEventListener('blur', releaseAllTouch); document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllTouch(); });
+  addEventListener('pagehide', releaseAllTouch); addEventListener('orientationchange', releaseAllTouch);
 }
 
 
@@ -1180,6 +1210,7 @@ async function boot() {
   $('#load').classList.add('hide'); show('#title'); requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   window.DEBUG = q.has('debug'); window.BOT = q.has('bot');
+  window.__ctl = () => { const o = {}; for (const k of Object.keys(ctrlP1)) if (k !== 'pressed') o[k] = ctrlP1[k]; return o; };
   window.__bk = { plats: () => PLATFORMS, state, startMatch, get match() { return match; }, CLASSES, CLASS_IDS };
   if (q.has('auto')) { Object.assign(state, { type: q.get('type') || 'duel', size: +(q.get('size') || 2), ffa: +(q.get('ffa') || 4), cls: q.get('cls') || 'swordsman', ai: +(q.get('ai') || 1), map: q.get('map') || 'random', rule: q.get('rule') || 'elim', mode: q.get('mode') || 'arcade' }); startMatch(); }
 }

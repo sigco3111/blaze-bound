@@ -26,7 +26,7 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 .st{display:flex;align-items:center;gap:6px;font-size:11px;color:#aab;height:14px}.st span{width:42px;text-align:left}.st i{display:block;height:6px;background:#58d66b;border-radius:3px}
 .up{color:#ffe27a;font-size:20px}
 #touch .pad{position:absolute;bottom:10px;display:grid;gap:8px}
-#touch .l{left:10px;grid-template-columns:repeat(2,64px)}#touch .r{right:10px;grid-template-columns:repeat(2,78px)}
+#touch .l{left:10px;display:block}#stick{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:radial-gradient(circle,rgba(20,24,40,.35) 0,rgba(20,24,40,.55) 100%);touch-action:none}#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6);transform:translate(-50%,-50%);pointer-events:none}#touch .r{right:10px;grid-template-columns:repeat(2,78px)}
 #touch button{height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,24,40,.55);font-size:15px}
 #touch button.on{background:rgba(255,211,74,.6)}
 #touch .a,#touch .s{height:78px}
@@ -52,3 +52,6 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #touch .s2{font-size:14px;line-height:1.1;padding:0 4px;word-break:keep-all}
 
 #auto{left:50%;transform:translateX(-50%);bottom:40px}#auto.on{background:rgba(255,211,74,.75);color:#000}
+
+#touch,#touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}#touch button{outline:none;cursor:default;font-family:inherit;color:#fff}
+@media (max-height:420px){#stick{width:110px;height:110px}#knob{width:46px;height:46px}}
