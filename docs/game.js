@@ -764,7 +764,7 @@ class Match {
   blit(ctx, f, anim, i, x, y, face, alpha = 1, tint, flash) {
     const img = IMG[f.cid + '/' + anim]; if (!img || !img.width) return; const m = f.meta;
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y)); ctx.scale(face, 1); ctx.imageSmoothingEnabled = false;
-    if (flash) ctx.filter = 'brightness(2.2)'; else if (tint) ctx.filter = `drop-shadow(0 0 0 ${f.color}) hue-rotate(40deg)`;
+    if (flash) ctx.filter = 'brightness(1.45)'; else if (tint) ctx.filter = `drop-shadow(0 0 0 ${f.color}) hue-rotate(40deg)`;
     const k = S * f.sc; ctx.drawImage(img, i * m.fw, 0, m.fw, m.fh, -m.cx * k, -m.fy * k, m.fw * k, m.fh * k);
     ctx.restore();
   }
