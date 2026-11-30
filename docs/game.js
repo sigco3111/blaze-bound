@@ -24,11 +24,11 @@ const NAMES = ['레온', '미라', '카이', '엘사', '볼트', '니나', '로�
 // ---------- 클래스 정의 ----------
 const CLASSES = {
   knight: {
-    name: '기사', desc: '단단하고 묵직한 근접. 방패 돌진은 맞아도 밀리지 않는다.', hp: 1150, speed: 290, jump: 880,
+    name: '기사', desc: '단단하고 묵직한 근접. 방패 돌진은 맞아도 밀리지 않는다.', hp: 1250, speed: 290, jump: 880,
     stats: { 체력: 5, 공격: 3, 속도: 2, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [3, 5], dmg: 34, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056 },
-      { a: 'atk2', f: [4, 6], dmg: 46, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06 },
+      { a: 'atk1', f: [3, 5], dmg: 38, reach: 70, kb: [320, -120], stun: .34, lunge: 150, rate: .056 },
+      { a: 'atk2', f: [4, 6], dmg: 51, reach: 140, kb: [520, -240], stun: .45, lunge: 170, rate: .06 },
     ],
     skill: { name: '방패 돌진', cd: 6.5 },
   },
@@ -43,12 +43,12 @@ const CLASSES = {
     skill: { name: '검기', cd: 5 },
   },
   spearman: {
-    name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 900, speed: 340, jump: 940,
+    name: '창병', desc: '긴 사거리로 거리를 지키는 찌르기. 창 투척은 관통한다.', hp: 800, speed: 340, jump: 940,
     stats: { 체력: 3, 공격: 3, 속도: 4, 사거리: 5 }, kiter: true,
     atk: [
-      { a: 'atk1', f: [3, 3], dmg: 17, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
-      { a: 'atk2', f: [3, 3], dmg: 19, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
-      { a: 'atk3', f: [3, 5], dmg: 36, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
+      { a: 'atk1', f: [3, 3], dmg: 15, reach: 110, kb: [220, -60], stun: .16, lunge: 40, rate: .055 },
+      { a: 'atk2', f: [3, 3], dmg: 17, reach: 110, kb: [240, -70], stun: .16, lunge: 40, rate: .055 },
+      { a: 'atk3', f: [3, 5], dmg: 31, reach: 200, kb: [480, -220], stun: .4, lunge: 120, rate: .058 },
     ],
     skill: { name: '창 투척', cd: 5.5 },
   },
@@ -56,8 +56,8 @@ const CLASSES = {
     name: '격투가', desc: '빠른 주먹 연타. 승천권으로 공중의 적을 끌어내린다.', hp: 1000, speed: 360, jump: 920,
     stats: { 체력: 4, 공격: 4, 속도: 5, 사거리: 1 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [4, 5], dmg: 22, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
-      { a: 'atk2', f: [4, 5], dmg: 34, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
+      { a: 'atk1', f: [4, 5], dmg: 26, reach: 130, kb: [200, -60], stun: .26, lunge: 160, rate: .048 },
+      { a: 'atk2', f: [4, 5], dmg: 40, reach: 150, kb: [480, -220], stun: .38, lunge: 190, rate: .052 },
     ],
     skill: { name: '승천권', cd: 7 },
   },
@@ -71,9 +71,9 @@ const CLASSES = {
     name: '암살자', desc: '순식간에 적 뒤로 이동한다. 연타는 빠르지만 약하다.', hp: 820, speed: 400, jump: 980,
     stats: { 체력: 2, 공격: 4, 속도: 5, 사거리: 2 }, kiter: false,
     atk: [
-      { a: 'atk1', f: [2, 2], dmg: 15, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05 },
-      { a: 'atk2', f: [2, 3], dmg: 17, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05 },
-      { a: 'atk1', f: [1, 2], dmg: 28, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
+      { a: 'atk1', f: [2, 2], dmg: 19, reach: 110, kb: [160, -50], stun: .15, lunge: 220, rate: .05 },
+      { a: 'atk2', f: [2, 3], dmg: 21, reach: 115, kb: [180, -60], stun: .15, lunge: 220, rate: .05 },
+      { a: 'atk1', f: [1, 2], dmg: 33, reach: 100, kb: [420, -200], stun: .36, lunge: 240, rate: .055 },
     ],
     skill: { name: '그림자 이동', cd: 5.5 },
   },
@@ -486,7 +486,10 @@ class Match {
     }
     if (t >= sk.dur) { f.state = 'idle'; f.t = 0; f.sk = null; f.armor = false; }
   }
-  fireProj(f, p) { this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy: 0, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
+  fireProj(f, p) {
+    let vy = 0; // AI는 고지/저지의 목표를 향해 투사체를 조준한다
+    if (f.ai) { const t = this.nearestEnemy(f); if (t && sgn(t.x - f.x) === f.face) { const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); } }
+    this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
   updateProj(dt) {
     for (const p of this.proj) {
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -607,8 +610,39 @@ class Match {
       if (f.skillCd <= 0 && ad < 560 && Math.random() < [.2, .35, .5][L]) ai.wantSkill = 1;
       if (t.state === 'atk' || t.state === 'skill') { if (ad < 170 && Math.random() < [.1, .3, .5][L]) { if (Math.random() < .6) ai.wantGuard = 1; else ai.wantDash = 1; } }
       if (f.ground) { ai.goX = null; ai.route = null; }
-      if (f.ground && Math.abs(dy) > 70) {
-        const nx = this.nextNode(f, t);
+      // 고지 전술: 가까운 발판을 골라 잠시 올라가 사격/강하 공격을 노린다. 시간 제한과 쿨다운으로 교착을 막는다.
+      let goal = t, gdy = dy;
+      if (f.ground && !ai.perch && !(ai.perchCd > this.time) && Math.abs(dy) < 70 && f.state === 'idle') {
+        if (Math.random() < [.1, .16, .22][L] * (f.cls.kiter ? .4 : 1)) {
+          let bp = null, bs = 1e9;
+          PLATFORMS.forEach((p, i) => {
+            const rise = f.y - p.y; if (rise < 60 || rise > 190) return;
+            const hx = f.x < p.x ? p.x - f.x : (f.x > p.x + p.w ? f.x - p.x - p.w : 0); if (hx > 300) return;
+            const tx = Math.max(p.x, Math.min(p.x + p.w, t.x)); const sc = hx + Math.abs(tx - t.x) * (f.cls.kiter ? .3 : .8) - (f.cls.kiter ? rise * .5 : 0);
+            if (sc < bs) { bs = sc; bp = i; }
+          });
+          if (bp !== null) ai.perch = { i: bp, t0: this.time, until: this.time + rnd(3.2, 5), up: false };
+        }
+      }
+      if (ai.perch) {
+        const P = PLATFORMS[ai.perch.i], on = f.ground && Math.abs(f.y - P.y) < 4 && f.x > P.x && f.x < P.x + P.w;
+        if (on) ai.perch.up = true;
+        const enemyOnLevel = Math.abs(t.y - P.y) < 30 && t.ground;
+        if (this.time > ai.perch.until || (!ai.perch.up && this.time - ai.perch.t0 > 6) || enemyOnLevel || (ai.perch.up && f.ground && !on)) { ai.perch = null; ai.perchCd = this.time + rnd(1.5, 3.5); ai.dive = 0; }
+        else if (!on) { goal = { x: P.x + P.w / 2, y: P.y - 1 }; gdy = goal.y - f.y; }
+        else {
+          gdy = 0; const edgeL = f.x < P.x + 26, edgeR = f.x > P.x + P.w - 26;
+          if (f.cls.kiter) { ai.dir = (ad > reach * .9 && ((dx > 0 && !edgeR) || (dx < 0 && !edgeL))) ? sgn(dx) : 0; }
+          else {
+            const below = t.y - f.y > 50;
+            if (below && ad < 230 && f.skillCd >= 0) { ai.dropNow = 1; ai.dive = 1; ai.dir = sgn(dx); ai.wantSkill = 0; }
+            else ai.dir = ((dx > 0 && !edgeR) || (dx < 0 && !edgeL)) && ad > 120 ? sgn(dx) : 0;
+          }
+          ai.wantJump = 0; if (!ai.dive && !f.cls.kiter) ai.wantAtk = 0;
+        }
+      }
+      if (f.ground && Math.abs(gdy) > 70) {
+        const nx = this.nextNode(f, goal);
         if (nx !== null) {
           const B = nx < 0 ? { x: 0, w: W, y: GROUND } : PLATFORMS[nx]; ai.route = nx;
           const gx = clamp(f.x, B.x + 24, B.x + B.w - 24); const hxd = Math.abs(f.x - gx);
@@ -623,6 +657,7 @@ class Match {
     }
     if (!f.ground && f.air2 && ai.route !== null && ai.route !== undefined && ai.goX !== null) { const B = ai.route < 0 ? null : PLATFORMS[ai.route]; if (B && B.y < f.y - 20 && f.vy > -60) I.jump = 1; if (B && Math.abs(f.x - ai.goX) > 12) I.dir = sgn(ai.goX - f.x); }
     if (!(f.ground === false && ai.route != null && ai.goX !== null)) I.dir = ai.dir; if (ai.dir === 0 && f.state === 'idle' || f.state === 'run') { if (ai.wantAtk || ai.wantSkill) f.face = sgn(dx); }
+    if (ai.dive) { if (f.ground) ai.dive = 0; else { I.dir = sgn(dx); if (ad < reach + 60 && dy > -20) I.atk = 1; } }
     if (ai.wantAtk) { I.atk = 1; if (f.state === 'idle') f.face = sgn(dx); ai.wantAtk = 0; }
     if (ai.wantSkill) { I.skill = 1; f.face = sgn(dx); ai.wantSkill = 0; }
     if (ai.wantJump) { I.jump = 1; ai.wantJump = 0; }
