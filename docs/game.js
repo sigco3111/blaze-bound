@@ -249,7 +249,7 @@ class Match {
     const px = t.x, py = t.y - t.hh * .55;
     if (t.state === 'guard' && front && !o.unblockable) {
       if (t.guardT < .16) {
-        play('perfect', .8); this.text(px, t.top - 10, '완벽 방어!', '#7fe9ff', true); this.hitstop = Math.max(this.hitstop, .09);
+        if (!(t.pfT > this.time - .7)) { t.pfT = this.time; play('perfect', .8); this.text(px, t.top - 10, '완벽 방어!', '#7fe9ff', true); } this.hitstop = Math.max(this.hitstop, .09);
         if (a && !a.armor) { a.stun = .5; a.state = 'hit'; a.t = 0; a.vx = -dir * 220; this.cancelSkill(a); }
         this.rings.push({ x: px + t.face * 30, y: py, t: 0, c: '#7fe9ff' }); t.stam = Math.min(t.stamMax, t.stam + 25);
         return false;
@@ -518,7 +518,7 @@ class Match {
     let c = PCACHE[key]; const T = IMG.tiles;
     if (!c && T && T.width) {
       const ice = this.map === 'tundra' || this.map === 'grotto', IC = this.map === 'grotto' ? 5 : 0; const wood = this.map === 'forest' || this.map === 'canopy' || ice; const PC = this.map === 'canopy' ? 4 : 6, RO = ((wood && !ice) || this.map === 'mesa') ? 5 : 0;
-      const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'saturate(.85) brightness(1.08)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
+      const filt = { tundra: 'saturate(.35) brightness(1.12)', grotto: 'brightness(.55) saturate(.9) hue-rotate(-15deg)', kiln: 'brightness(.55) saturate(.7)', mesa: 'sepia(.75) saturate(.9) brightness(1.1)', hollow: 'hue-rotate(240deg) saturate(.7) brightness(.8)', sodium: 'brightness(.85)', canopy: 'brightness(.8) saturate(.85)', forest: 'brightness(.9) saturate(.9)' }[this.map] || '';
       const SH = 64, top = p.y - 8, hh = GROUND + 8 - top; c = document.createElement('canvas'); c.width = Math.ceil(p.w); c.height = hh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (filt) x.filter = filt;
       const t = (col, row, dx, dy, dw = 32) => x.drawImage(T, col * 17, row * 17, 16, 16, Math.round(dx), Math.round(dy), Math.ceil(dw), 32);
