@@ -51,4 +51,4 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 @media (max-height:420px){#touch button{height:54px;opacity:.55}#touch .a,#touch .s{height:60px}#touch .s2{height:54px;grid-column:auto;border-radius:50%}#touch .l{grid-template-columns:repeat(2,54px)}#touch .r{grid-template-columns:repeat(2,60px)}}
 #touch .s2{font-size:14px;line-height:1.1;padding:0 4px;word-break:keep-all}
 
-#auto{left:50%;transform:translateX(34px)}#auto.on{background:rgba(255,211,74,.75);color:#000}
+#auto{left:50%;transform:translateX(-50%);bottom:40px}#auto.on{background:rgba(255,211,74,.75);color:#000}
