@@ -1,6 +1,6 @@
 // 기사단 난투: 2D 대전 (1:1 / 팀 대난투 / 개인 대난투)
-import { SPRITE_META } from './meta.js?v=b20';
-import { FxLayer } from './fxlayer.js?v=b20';
+import { SPRITE_META } from './meta.js?v=b21';
+import { FxLayer } from './fxlayer.js?v=b21';
 
 const W = 1280, H = 720, GROUND = 585, S = 3.1, GRAV = 2300, RK = 1.3;
 let ICE = false; let PLATFORMS = []; let PCACHE = null;
@@ -432,7 +432,7 @@ class Match {
     const active = this.phase === 'fight';
     for (const f of this.fighters) this.updateFighter(f, dt, active);
     this.separate(dt);
-    this.updateProj(dt); this.updateZones(dt); if (active) { this.updateItems(dt); this.updateVents(dt); this.updateWind(dt); } if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
+    this.updateProj(dt); this.updateZones(dt); if (active) { this.updateItems(dt); this.updateVents(dt); this.updateWind(dt); this.updatePad(dt); } if (this.player && this.spBtn !== undefined) { const on = !this.player.dead && this.player.gauge >= 100; if (on !== this.spOn) { this.spOn = on; this.spBtn.classList.toggle('hide', !on); } }
     this.fx.update(dt * 1000);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 0 : 900) * dt; }
     this.parts = this.parts.filter((p) => p.t < p.life);
@@ -762,6 +762,14 @@ class Match {
       if (ahead.length && !online) { const t = ahead.reduce((a, b) => (Math.abs(a.x - f.x) < Math.abs(b.x - f.x) ? a : b)); const ty = t.y - t.hh * .5, dx = Math.max(60, Math.abs(t.x - p.x)); if (Math.abs(ty - p.y) > 90) vy = clamp((ty - p.y) / (dx / p.speed), -520, 520); }
     }
     this.proj.push({ ...p, owner: f, team: f.team, vx: f.face * p.speed, vy, t: 0, face: f.face, hit: new Set(), mods: f.mods }); }
+  updatePad(dt) {
+    if (this.cfg.map !== 'grotto' && this.cfg.map !== 'hollow') return;
+    for (const f of this.fighters) {
+      if (f.dead) continue; f.padCd = (f.padCd || 0) - dt;
+      if (f.ground && f.padCd <= 0 && f.y >= GROUND - 4 && Math.abs(f.x - W / 2) < 46 && f.state !== 'skill') { f.vy = -1250; f.ground = false; f.padCd = .8; this.padT = .25; play('move', .6, 1.6); this.puff(f.x, f.y, 6, '#bff'); }
+    }
+    if (this.padT > 0) this.padT -= dt;
+  }
   updateWind(dt) {
     if (this.cfg.map !== 'mesa') return;
     this.windT -= dt;
@@ -1063,6 +1071,7 @@ class Match {
       if (!act) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(l, z.y - 70, z.w, 70); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,.12)'; ctx.fillRect(l, z.y - 70, z.w, 70); }
       else { const zi = this.zones.indexOf(z), fade = Math.min(1, (z.arm + z.life - z.t) / .6); if (fade > .05) for (let i = -1; i <= 1; i++) this.fx.follow('campfire', 'z' + zi + '_' + i, (z.x + i * z.w * .32) / 2, z.y / 2 + 6, false, {}); }
     }
+    if (this.cfg.map === 'grotto' || this.cfg.map === 'hollow') { const pw = 80, ph = this.padT > 0 ? 6 : 12; ctx.fillStyle = '#2b5f7a'; ctx.fillRect(W / 2 - pw / 2, GROUND - ph, pw, ph); ctx.fillStyle = '#7fe0ff'; ctx.fillRect(W / 2 - pw / 2, GROUND - ph, pw, 3); ctx.fillStyle = '#bff'; for (let i = 0; i < 4; i++) ctx.fillRect(W / 2 - 30 + i * 20, GROUND - ph + 5, 8, 3); }
     if (this.wind) { const w = this.wind, on = w.t > 1.2 && w.t < 4.2; ctx.strokeStyle = on ? 'rgba(255,235,190,.85)' : 'rgba(255,235,190,.4)'; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const yy = 90 + ((i * 97) % 480), xx = (((i * 211 + w.t * (on ? 900 : 200) * w.dir) % W) + W) % W; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + w.dir * (on ? 70 : 30), yy); ctx.stroke(); } }
     for (const v of this.vents) {
       if (v.t < 1.4) { ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(v.x - 55, 0, 110, GROUND); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,60,' + (.06 + .1 * Math.abs(Math.sin(v.t * 8))) + ')'; ctx.fillRect(v.x - 55, 0, 110, GROUND); }
