@@ -291,7 +291,7 @@ class Match {
     t.dodgedAt = this.time; t.cnt = 1.1; t.cntMul = 1.35; t.lock = 0;
     if (!o.proj) a.expose = .9;
     this.text(t.x, t.top - 10, '회피!', '#9ff0ff', true); play('move', .6, 1.5);
-    this.fx.add({ k: 'blink', x: t.x / 2, y: t.y / 2 });
+    this.rings.push({ x: t.x, y: t.y - t.hh * .5, t: 0, c: '#9ff0ff' }); this.rings.push({ x: t.x - t.face * 30, y: t.y - t.hh * .5, t: .1, c: '#d8fbff' });
   }
   afterHit(t, a) {
     if (t.hp <= 0 && !t.dead) {
@@ -500,7 +500,7 @@ class Match {
       if (id === 'brawler') { f.vy = -820; f.ground = false; f.vx = f.face * 120; }
       if (id === 'assassin') {
         const tg = this.nearestEnemy(f);
-        if (tg && Math.abs(tg.x - f.x) < 650) { const side = tg.face * -1; this.fx.add({ k: 'blink', x: f.x / 2, y: f.y / 2 }); f.x = clamp(tg.x + side * 80, WALL_L, WALL_R); f.y = tg.y; f.ground = tg.ground; f.vy = 0; f.face = -side; f.inv = .3; this.puff(f.x, f.y - 30, 8, '#7a5cff'); sk.tp = true; }
+        if (tg && Math.abs(tg.x - f.x) < 650) { const side = tg.face * -1; this.fx.add({ k: 'death', x: f.x / 2, y: f.y / 2 }); f.x = clamp(tg.x + side * 80, WALL_L, WALL_R); f.y = tg.y; f.ground = tg.ground; f.vy = 0; f.face = -side; f.inv = .3; this.puff(f.x, f.y - 30, 8, '#7a5cff'); sk.tp = true; }
         else sk.tp = false;
       }
     }
@@ -825,7 +825,13 @@ class Match {
     const blink = f.inv > 0 && !f.dead && Math.floor(f.inv * 20) % 2 === 0 && f.inv < 1.5 && f.state !== 'dash' && !(f.sk && f.sk.id === 'iai');
     this.blit(ctx, f, anim, i, f.x, f.y, f.face, blink ? .45 : al, false, f.flash > 0);
     if (f.state === 'guard') { ctx.strokeStyle = 'rgba(140,210,255,.85)'; ctx.fillStyle = 'rgba(120,190,255,.18)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(f.x + f.face * 14, f.y - f.hh * .5, f.hw * .9, f.hh * .62, 0, 0, 7); ctx.fill(); ctx.stroke(); }
-    if (f.state === 'skill' && f.sk && f.sk.id === 'iai' && !f.sk.trig) { ctx.strokeStyle = 'rgba(190,245,255,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x + f.face * 10, f.y - f.hh * .95); ctx.lineTo(f.x + f.face * (f.hw * .5 + 46), f.y - f.hh * .5); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (f.state === 'skill' && f.sk && f.sk.id === 'iai' && !f.sk.trig) {
+      const pulse = .5 + .5 * Math.sin(this.time * 18), x0 = f.x, x1 = f.x + f.face * 230, yy = f.y;
+      ctx.fillStyle = `rgba(150,235,255,${.12 + .08 * pulse})`; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.lineTo(x1, yy - f.hh * 1.3); ctx.lineTo(x0, yy - f.hh * 1.3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(190,248,255,${.7 + .3 * pulse})`; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.strokeRect(Math.min(x0, x1), yy - f.hh * 1.3, 230, f.hh * 1.3); ctx.setLineDash([]);
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x + f.face * 10, f.y - f.hh * .95); ctx.lineTo(f.x + f.face * (f.hw * .5 + 56), f.y - f.hh * .5); ctx.stroke();
+      ctx.fillStyle = '#e8fcff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.textAlign = 'center'; const tx = f.x + f.face * 115, ty = yy - f.hh * 1.3 - 6; ctx.strokeText('반격 자세', tx, ty); ctx.fillText('반격 자세', tx, ty);
+    }
     if (f.cnt > 0 && !f.dead) { ctx.strokeStyle = `rgba(255,226,110,${.45 + .35 * Math.sin(this.time * 24)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .75, f.hh * .58, 0, 0, 7); ctx.stroke(); }
     if (f.expose > 0 && !f.dead) { ctx.fillStyle = '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 8, f.top - 8); ctx.lineTo(f.x + 8, f.top - 8); ctx.lineTo(f.x, f.top + 2); ctx.closePath(); ctx.stroke(); ctx.fill(); }
     if (f.tele > 0 && !f.dead) {
