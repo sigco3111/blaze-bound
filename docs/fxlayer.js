@@ -4,8 +4,11 @@ import * as hitSpark from './pfx/fx/impacts/hit-spark.js';
 import * as critHit from './pfx/fx/impacts/crit-hit.js';
 import * as poof from './pfx/fx/spawn/poof.js';
 import * as healAoe from './pfx/fx/holy/heal-aoe.js';
+import * as parry from './pfx/fx/impacts/parry.js';
+import * as slash2 from './pfx/fx/melee/double-slash.js';
+import * as blink from './pfx/fx/arcane/blink-out.js';
 
-const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe };
+const MODS = { hit: hitSpark, death: poof, boss: critHit, heal: healAoe, parry, slash2, blink };
 const MAX = 14;
 export class FxLayer {
     constructor(w, h) {
@@ -14,7 +17,7 @@ export class FxLayer {
     }
     add(ev) {
         if (this.list.length >= MAX) this.list.shift();
-        this.list.push(createFx(MODS[ev.k], { x: ev.x, y: ev.y, flip: ev.flip, seed: (Math.random() * 1e6) | 0 }));
+        this.list.push(createFx(MODS[ev.k], { x: ev.x, y: ev.y, flip: ev.flip, ...(ev.opt || {}), seed: (Math.random() * 1e6) | 0 }));
     }
     clear() { this.list = []; }
     update(dt) { for (const f of this.list) f.update(dt / 1000); this.list = this.list.filter((f) => !f.done()); }

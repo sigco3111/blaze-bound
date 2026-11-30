@@ -47,3 +47,4 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 @media (max-height:520px){#gear{padding:8px}#gear h2{margin:2px 0}#gear .sub{margin:0 0 6px}.gv-pic{display:none}.item{padding:4px 8px}.gear{grid-template-columns:150px 1fr}}
 .gnote{font-size:11px;color:#8f98b8;margin:2px 0 0}
 .ruledesc{margin:-6px 0 10px;font-size:13px;color:#aab;text-align:left}
+#touch .s2{height:64px;grid-column:1/3;border-radius:32px}
