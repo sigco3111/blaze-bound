@@ -50,8 +50,8 @@ export function playScene(scene, onDone) {
 // 도입 장면 초안(사용자 검토 전, 확정 아님).
 const F = (k) => ({ neutral: `vn/${k}-neutral.webp`, alert: `vn/${k}-alert.webp`, resolve: `vn/${k}-resolve.webp` });
 export const ASSETS = { bg: { forest: 'vn/bg-forest.jpg', castle: 'vn/bg-castle.jpg', arena: 'vn/bg-arena.jpg' }, guide: F('guide'), rival: F('rival') };
-// 대사 초안이 사용자 검토를 받기 전까지 일반 접속에는 표시하지 않는다. 확정되면 true로 바꾼다.
-export const VN_LIVE = false;
+// 대사는 사용자가 12/1 10:18 승인함. false로 바꾸면 일반 접속에서 장면을 숨긴다(?vndev=1 은 항상 표시).
+export const VN_LIVE = true;
 export const INTRO = {
   chars: { guide: { name: '숲의 안내자', side: 'left', faces: ASSETS.guide }, rival: { name: '붉은 망토', side: 'right', faces: ASSETS.rival } },
   lines: [
