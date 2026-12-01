@@ -1171,7 +1171,7 @@ class Match {
       const pu = 1 + .12 * Math.sin(this.time * 18), tx = f.x + f.hw * .5 + 18, ty = f.top + 4;
       ctx.fillStyle = f.expose < .3 && Math.floor(this.time * 14) % 2 ? '#fff' : '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(tx - 13 * pu, ty - 14 * pu); ctx.lineTo(tx + 13 * pu, ty - 14 * pu); ctx.lineTo(tx, ty + 6 * pu); ctx.closePath(); ctx.stroke(); ctx.fill();
-      ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText('빈틈', tx, ty - 22); ctx.fillStyle = '#ffd9a0'; ctx.fillText('빈틈', tx, ty - 22); ctx.textAlign = 'left';
+      ctx.font = 'bold 17px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText('빈틈', tx, ty + 26); ctx.fillStyle = '#ffd9a0'; ctx.fillText('빈틈', tx, ty + 26); ctx.textAlign = 'left';
     }
     if (f.tele > 0 && !f.dead) {
       const k = Math.max(0, Math.min(1, 1 - f.teleLeft / .45)), sz = 10 + k * 7, ex = f.x - f.face * (f.hw * .5 + 22), ey = f.y - f.hh * .95 - (f.tele === 2 ? 4 : 0);
