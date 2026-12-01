@@ -1,5 +1,5 @@
 // 비주얼노벨형 대화 장면. 인물 이미지는 slot.img(경로)가 있으면 사용, 없으면 실루엣 대체 표시.
-const CSS = `#vn{position:absolute;inset:0;z-index:50;background:linear-gradient(#141a2c,#0b0d14);display:flex;flex-direction:column;justify-content:flex-end;touch-action:manipulation}
+const CSS = `#vn{background-size:cover;background-position:center;position:absolute;inset:0;z-index:50;background:linear-gradient(#141a2c,#0b0d14);display:flex;flex-direction:column;justify-content:flex-end;touch-action:manipulation}
 #vn .stagebox{position:absolute;inset:26px 0 0 0;display:flex;align-items:flex-start;justify-content:space-around;pointer-events:none}
 #vn .ch{height:100%;aspect-ratio:3/5;display:flex;align-items:flex-start;justify-content:center;transition:opacity .25s,filter .25s}
 #vn .ch img{height:92%;max-width:none;object-fit:contain}
@@ -22,6 +22,7 @@ export function playScene(scene, onDone) {
   const sb = el.querySelector('.stagebox'), nm = el.querySelector('.nm'), tx = el.querySelector('.tx');
   const chars = scene.chars || {}, slots = {}, history = [];
   for (const side of ['left', 'right']) { const id = Object.keys(chars).find((k) => chars[k].side === side); if (id) { const d = document.createElement('div'); d.className = 'ch'; sb.appendChild(d); slots[id] = d; } }
+  if (scene.bg) el.style.backgroundImage = `linear-gradient(rgba(8,10,18,.35),rgba(8,10,18,.55)),url(${scene.bg})`;
   let i = -1, full = '', pos = 0, timer = 0, done = false, logOpen = null;
   const finish = () => { if (done) return; done = true; clearInterval(timer); document.removeEventListener('keydown', key); el.remove(); onDone && onDone(); };
   const setPortrait = (id, face) => { const c = chars[id], d = slots[id]; if (!c || !d) return; const src = c.faces && (c.faces[face] || c.faces.neutral); d.innerHTML = src ? `<img src="${src}" alt="">` : '<div class="sil"></div>'; };
@@ -29,7 +30,7 @@ export function playScene(scene, onDone) {
     if (done || logOpen) return;
     if (pos < full.length) { pos = full.length; tx.textContent = full; clearInterval(timer); return; }
     i++; if (i >= scene.lines.length) return finish();
-    const L = scene.lines[i]; full = L.t; pos = 0; tx.textContent = '';
+    const L = scene.lines[i]; if (L.bg !== undefined) el.style.backgroundImage = L.bg ? `linear-gradient(rgba(8,10,18,.35),rgba(8,10,18,.55)),url(${L.bg})` : ''; full = L.t; pos = 0; tx.textContent = '';
     const c = chars[L.who]; nm.textContent = c ? c.name : (L.who || ''); nm.style.display = c || L.who ? '' : 'none';
     for (const id in slots) { setPortrait(id, id === L.who ? (L.face || 'neutral') : 'neutral'); slots[id].classList.toggle('dim', id !== L.who); }
     history.push((nm.textContent ? '<b>' + nm.textContent + '</b> ' : '') + full.replace(/</g, '&lt;'));
@@ -46,12 +47,23 @@ export function playScene(scene, onDone) {
   });
   next();
 }
-// 임시 대사: 확정 설정 아님
+// 도입 장면 초안(사용자 검토 전, 확정 아님).
+const F = (k) => ({ neutral: `vn/${k}-neutral.webp`, alert: `vn/${k}-alert.webp`, resolve: `vn/${k}-resolve.webp` });
+export const ASSETS = { bg: { forest: 'vn/bg-forest.jpg', castle: 'vn/bg-castle.jpg', arena: 'vn/bg-arena.jpg' }, guide: F('guide'), rival: F('rival') };
+// 대사 초안이 사용자 검토를 받기 전까지 일반 접속에는 표시하지 않는다. 확정되면 true로 바꾼다.
+export const VN_LIVE = false;
 export const INTRO = {
-  chars: { guide: { name: '숲의 안내자', side: 'left', faces: {} }, rival: { name: '붉은 망토', side: 'right', faces: {} } },
+  chars: { guide: { name: '숲의 안내자', side: 'left', faces: ASSETS.guide }, rival: { name: '붉은 망토', side: 'right', faces: ASSETS.rival } },
   lines: [
-    { t: '불꽃의 경계를 넘어온 건가. 이곳에서는 강한 자만 길을 얻는다.', who: 'guide' },
-    { t: '(임시 대사) 먼저 적의 움직임을 읽어라. 막고, 받아치고, 빈틈을 노려라.', who: 'guide', face: 'alert' },
-    { t: '(임시 대사) 성채에서 기다리겠다. 도망치지 마라.', who: 'rival' },
+    { bg: ASSETS.bg.forest, t: '(초안) 불꽃 숲 어귀. 안개 너머로 낯선 불빛이 흔들린다.' },
+    { t: '여기까지 오다니. 불꽃의 경계를 넘은 자는 오래간만이군.', who: 'guide' },
+    { t: '이곳에서 길을 얻는 방법은 하나다. 상대의 칼끝을 읽는 것.', who: 'guide', face: 'alert' },
+    { t: '막고, 받아치고, 빈틈이 보이면 놓치지 마라. 연타로는 이 숲을 못 나간다.', who: 'guide', face: 'resolve' },
+    { bg: ASSETS.bg.castle, t: '(초안) 성채 앞마당. 횃불 사이로 붉은 망토가 서 있다.' },
+    { t: '네가 숲의 소문이냐. 소문보다 작군.', who: 'rival', face: 'resolve' },
+    { t: '내 칼은 한 번 보인 틈을 두 번 놓치지 않는다. 도망치지 마라.', who: 'rival', face: 'alert' },
+    { bg: ASSETS.bg.arena, t: '(초안) 결투가 끝난 뒤. 먼지가 가라앉는다.' },
+    { t: '틈을 읽는 눈은 생겼군. 하지만 이건 시작이다.', who: 'guide' },
+    { t: '다음 상대는 더 빠르다. 준비되면 다시 불꽃 앞으로 와라.', who: 'guide', face: 'resolve' },
   ],
 };
