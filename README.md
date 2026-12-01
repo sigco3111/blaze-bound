@@ -1,29 +1,77 @@
 # 블레이즈 바운드 (Blaze Bound)
 
-픽셀 아트 횡스크롤 대전 액션. 1:1 결투부터 팀전(2:2~4:4), 3~8인 대난투까지 직접 고를 수 있습니다. 브라우저에서 바로 실행됩니다 (`docs/index.html`).
+[![블레이즈 바운드 전투 화면](screenshots/08-parry.jpg)](https://sigco3111.github.io/blaze-bound/)
 
-> 개발 중인 빌드입니다. 아래 "확인한 범위"를 읽고 플레이해 주세요.
+픽셀 아트 횡스크롤 대전 액션입니다. 1:1 결투, 팀전(2:2~4:4), 3~8인 대난투를 브라우저에서 바로 즐깁니다. 설치 없이 PC와 모바일(터치)에서 실행됩니다.
 
-## 구성
-- 직업 10종: 기사, 검사, 창병, 격투가, 마법사, 암살자, 왕, 흑마법사, 투사, 전사 (고정 캐릭터 조작, 교대 없음)
-- 모드: 아케이드(육성 보정 없이 캐릭터 기본 성능, 모든 기술 개방) / RPG(레벨업, 골드, 장비 3칸)
-- 규칙: 전멸전(기본), 120초 재생 처치 경쟁
-- 맵 8종, 맵마다 하단 통로와 상단 발판이 있는 다층 지형. 점프, 공중 2단 점프, S 내려가기
-- AI 3단계, 지형을 이용해 발판을 오르내림. 모바일 터치 패드 포함
+**플레이:** https://sigco3111.github.io/blaze-bound/
 
-## 조작
-A/D 이동 · W 점프(공중에서 한 번 더) · S 발판 내려가기 · 공격/스킬/가드 키는 게임 안 안내 참조
+## 특징
+- **직업 10종:** 기사, 검사, 창병, 격투가, 마법사, 암살자, 왕, 흑마법사, 투사, 전사. 한 판 동안 고른 캐릭터 하나를 조작합니다.
+- **읽는 전투:** 공격 전조(텔레그래프)가 보이고, 타이밍 좋게 가드하면 패링(완벽 패링)으로 상대의 "빈틈"을 만듭니다. 가드 캔슬과 지구력 관리가 있습니다.
+- **두 가지 모드:** 아케이드(육성 보정 없이 기본 성능, 모든 기술 개방) / RPG(레벨업, 골드, 장비 3칸).
+- **대전 방식:** 1:1 결투, 팀 대난투, 개인 대난투. 규칙은 전멸전(기본)과 120초 재생 처치 경쟁.
+- **맵 8종:** 하단 통로와 상단 발판이 있는 다층 지형. 점프, 공중 2단 점프, 발판 내려가기.
+- **AI 3단계**와 조작 위임(AI 대행) 토글.
+- **대사 연출:** RPG 모드 첫 출격에서 인트로 장면, 이후 매 출격마다 상대 직업별 등장 대사와 일러스트가 나옵니다. 대난투(다수전)에서는 적 한 명의 첫 대사만 나옵니다. 아케이드 모드에는 나오지 않습니다.
+- **모바일 터치 패드**(가상 조이스틱과 버튼).
 
-## 확인한 범위
-- 확인함: 8개 맵의 AI 발판 등반(자동 측정, 일부 맵은 간헐적 실패), 콘솔 오류 없음, 화면 스크린샷 육안 확인
-- 아직 안 함: 공격 판정 튜닝, 밸런스 시험, 실제 모바일 기기 터치, 장시간 플레이 안정성, 장비 화면 검증
+## 화면
+
+| 타이틀 | 모드 설정 |
+|---|---|
+| ![타이틀](screenshots/01-title.jpg) | ![모드 설정](screenshots/02-setup.jpg) |
+
+| 캐릭터 선택 | 전투 |
+|---|---|
+| ![캐릭터 선택](screenshots/03-select.jpg) | ![전투](screenshots/07-battle.jpg) |
+
+| 패링 | 모바일 터치 |
+|---|---|
+| ![패링](screenshots/08-parry.jpg) | ![모바일 전투](screenshots/09-mobile-battle.jpg) |
+
+| 인트로 장면 | 상대 등장 대사 |
+|---|---|
+| ![인트로](screenshots/05-intro-scene2.jpg) | ![등장 대사](screenshots/06-enemy-scene.jpg) |
+
+## 조작 (PC)
+| 키 | 동작 |
+|---|---|
+| A / D | 이동 |
+| W | 점프 (공중에서 한 번 더) |
+| S | 발판 내려가기 |
+| J | 공격 (연타 콤보, 지구력 소모) |
+| K | 스킬 |
+| I | 보조 기술 |
+| O | 필살 |
+| L | 가드 / 패링 |
+| E | 가드 캔슬 (L+J로도 가능) |
+| T | 위임 (AI 대행) |
+
+모바일은 화면의 조이스틱과 버튼을 씁니다.
+
+## 실행
+- 온라인: 위 플레이 주소를 엽니다.
+- 로컬: 저장소를 받아 `docs/` 폴더를 정적 서버로 엽니다. 예: `cd docs && python3 -m http.server 8000` 후 http://localhost:8000 접속.
+- 빌드 과정은 없습니다. 순수 HTML/CSS/JavaScript(Canvas)입니다.
+
+## 기술 메모
+- `docs/game.js` 게임 본체, `docs/vn.js` 대사 연출, `docs/fxlayer.js`와 `docs/pfx/` 이펙트, `docs/meta.js` 메타 정보.
+- 저장은 브라우저 localStorage에 합니다. 인트로를 다시 보려면 해당 사이트 저장 데이터를 지웁니다.
+- 자동 점검: 24개 대전 조합 회귀 시험 통과, 터치 에뮬레이션 모바일 화면 점검, 콘솔 오류 없음.
+
+## 확인한 범위와 한계
+- 확인함: 배포본에서 인트로 → 상대 대사 → 전투 재개 흐름, 두 번째 출격 이후 인트로 생략, 아케이드 모드 무대사, 모바일 터치 에뮬레이션 화면, 사용자 실기기 확인(최근 두 빌드 이상 없음).
+- 밸런스 수치는 AI끼리 붙인 자동 측정과 소규모 시험이 근거입니다. 사람 손 기준의 균형은 검증하지 않았습니다.
+- 가드 연타 시험은 직업당 1판 규모라 표본이 작습니다.
+- 장시간 플레이 안정성은 확인하지 않았습니다.
 
 ## 라이선스와 출처
 - 코드: 라이선스 파일은 아직 지정하지 않았습니다(소유자가 정합니다).
-- 캐릭터 스프라이트: LuizMelo 팩(Hero Knight, Fantasy Warrior, Huntress, Martial Hero 1-2, Wizard Pack). Hero Knight와 Huntress는 팩 License.txt에서 CC0 확인, 나머지는 판매 페이지 표기 기준.
-- 신규 4직업 스프라이트(왕/흑마법사/투사/전사): LuizMelo Medieval King Pack, Evil Wizard 3, Martial Hero 3, Medieval Warrior Pack. Evil Wizard 3과 Martial Hero 3은 팩 License.txt에서 CC0 확인, 왕/전사 팩은 zip에 라이선스 파일이 없어 판매 페이지의 CC0 표기 기준(미확인 한계).
-- 발판 타일: Kenney Roguelike Caves & Dungeons (CC0) `docs/assets/tiles/`
-- 효과음: Kenney Impact Sounds, RPG Audio (CC0) `docs/assets/sfx/`
-- 배경 8종: AI로 생성한 이미지
+- 캐릭터 스프라이트: LuizMelo 팩(Hero Knight, Fantasy Warrior, Huntress, Martial Hero 1-3, Wizard Pack, Medieval King Pack, Evil Wizard 3, Medieval Warrior Pack). Hero Knight, Huntress, Evil Wizard 3, Martial Hero 3은 팩 License.txt에서 CC0 확인. 나머지는 판매 페이지의 CC0 표기 기준이며 팩에 라이선스 파일이 없어 직접 확인하지 못했습니다.
+- 발판 타일: Kenney Roguelike Caves & Dungeons (CC0), `docs/assets/tiles/`
+- 효과음: Kenney Impact Sounds, RPG Audio (CC0), `docs/assets/sfx/`
 - 글꼴: Galmuri11 (SIL OFL)
-- 이펙트: pixelfx-ko 코어 (MIT) `docs/pfx/`
+- 이펙트: pixelfx-ko 코어 (MIT), `docs/pfx/`
+- **AI 생성 이미지:** 맵 배경 8종, 대사 연출의 안내자·라이벌 일러스트와 배경 3장, 상대 직업 초상 10장은 AI 이미지 생성 도구로 만들었습니다. 이 도구의 서비스와 이용약관을 확인하지 못해 상업적 이용과 공개 배포 조건은 확정되지 않았습니다. 소유자가 이 점을 알고 공개하기로 했습니다. 재사용하거나 재배포할 때는 이 점을 감안하세요.
+- 대사 문구는 소유자가 승인한 텍스트입니다.
