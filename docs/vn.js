@@ -1,10 +1,10 @@
 // 비주얼노벨형 대화 장면. 인물 이미지는 slot.img(경로)가 있으면 사용, 없으면 실루엣 대체 표시.
 const CSS = `#vn{position:absolute;inset:0;z-index:50;background:linear-gradient(#141a2c,#0b0d14);display:flex;flex-direction:column;justify-content:flex-end;touch-action:manipulation}
-#vn .stagebox{position:absolute;inset:0 0 28% 0;display:flex;align-items:flex-end;justify-content:space-around;pointer-events:none}
-#vn .ch{height:92%;aspect-ratio:3/5;display:flex;align-items:flex-end;justify-content:center;transition:opacity .25s,filter .25s}
-#vn .ch img{max-height:100%;max-width:100%;object-fit:contain}
+#vn .stagebox{position:absolute;inset:26px 0 0 0;display:flex;align-items:flex-start;justify-content:space-around;pointer-events:none}
+#vn .ch{height:100%;aspect-ratio:3/5;display:flex;align-items:flex-start;justify-content:center;transition:opacity .25s,filter .25s}
+#vn .ch img{height:92%;max-width:none;object-fit:contain}
 #vn .ch.dim{opacity:.45;filter:brightness(.55)}
-#vn .sil{width:70%;height:88%;border-radius:45% 45% 8% 8%/30% 30% 8% 8%;background:linear-gradient(#2a3350,#161b2c);border:2px solid #556;position:relative}
+#vn .sil{width:70%;height:70%;margin-top:26%;border-radius:45% 45% 8% 8%/30% 30% 8% 8%;background:linear-gradient(#2a3350,#161b2c);border:2px solid #556;position:relative}
 #vn .sil::before{content:'';position:absolute;left:50%;top:-14%;width:42%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:#2a3350;border:2px solid #556}
 #vn .box{position:relative;margin:0 auto 12px;width:min(96%,900px);min-height:26vh;background:rgba(8,11,20,.92);border:2px solid #8a92aa;border-radius:10px;padding:14px 18px;text-align:left;font:clamp(14px,2.4vw,19px)/1.6 Galmuri11,sans-serif}
 #vn .nm{position:absolute;top:-16px;left:14px;background:#2f4fd0;border-radius:6px;padding:2px 12px;font-size:14px}
