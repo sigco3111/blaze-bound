@@ -82,11 +82,11 @@ export const ENEMY_LINES = {
   champion: ['수많은 결투를 이겨 왔다. 네가 몇 번째 상대인지 세어 볼까.'],
   warrior: ['정면으로 와라. 쪼개 줄 테니.'],
 };
-// ids: 등장 상대 직업 id 배열, names: id->이름. 매 출격 표시, 최대 2명, 중복 제외. 인물 그림은 vn/en/<id>.webp.
-export function enemyScene(ids, names) {
+// ids: 등장 상대 직업 id 배열, names: id->이름, single: 다인전이면 1명의 첫 줄만. 매 출격 표시, 결투는 상대 1명 전체 대사. 인물 그림은 vn/en/<id>.webp.
+export function enemyScene(ids, names, single) {
   const use = []; for (const id of ids) if (ENEMY_LINES[id] && !use.includes(id)) use.push(id);
-  use.length = Math.min(use.length, 2); if (!use.length) return null;
-  const lines = []; for (const id of use) for (const t of ENEMY_LINES[id]) lines.push({ t, who: id });
+  use.length = Math.min(use.length, single ? 1 : 2); if (!use.length) return null;
+  const lines = []; for (const id of use) for (const t of (single ? ENEMY_LINES[id].slice(0, 1) : ENEMY_LINES[id])) lines.push({ t, who: id });
   const chars = {}; use.forEach((id, i) => { chars[id] = { name: names[id] || id, side: use.length === 1 ? 'right' : (i ? 'right' : 'left'), faces: { neutral: `vn/en/${id}.webp` } }; });
   return { plain: true, chars, lines };
 }
