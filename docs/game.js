@@ -1472,7 +1472,7 @@ async function boot() {
   $('#btnArcade').onclick = () => { state.mode = 'arcade'; $('#toGear').classList.add('hide'); $('#modeName').textContent = '아케이드 모드'; $('#modeDesc').textContent = '육성 보정 없이 캐릭터 기본 성능으로 겨룹니다'; show('#setup'); };
   $('#toSelect').onclick = () => { buildSelect(); show('#select'); };
   $('#backTitle').onclick = () => show('#title'); $('#backSetup').onclick = () => show('#setup');
-  $('#go').onclick = () => { if (state.mode === 'rpg' && !state.save.vnIntro) { state.save.vnIntro = 1; storeSave(state.save); show(null); import('./vn.js?v=b38').then((m) => m.playScene(m.INTRO, () => { show('#select'); startMatch(); })).catch(() => startMatch()); } else startMatch(); }; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
+  $('#go').onclick = () => { if (/[?&]vndev=1\b/.test(location.search)) { show(null); import('./vn.js?v=b39').then((m) => m.playScene(m.INTRO, startMatch)).catch(() => startMatch()); } else startMatch(); }; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
   $('#again').onclick = startMatch; $('#toMenu').onclick = () => { match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
   $('#auto').onclick = () => setAuto(); $('#pause').onclick = () => { if (!match || quitAsk) return; quitAsk = true; releaseAllTouch(); $('#quitAsk').classList.remove('hide'); };
   $('#quitNo').onclick = () => { quitAsk = false; $('#quitAsk').classList.add('hide'); last = performance.now(); };
