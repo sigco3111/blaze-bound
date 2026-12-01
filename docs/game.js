@@ -1167,7 +1167,12 @@ class Match {
     }
     if (f.state === 'skill' && f.sk && f.sk.id === 'knight2' && f.t < .6) { const a0 = f.face > 0 ? -.9 : Math.PI - .9, a1 = f.face > 0 ? .9 : Math.PI + .9; ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(f.x, f.y - f.hh * .5, f.hh * .78, a0, a1); ctx.stroke(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(f.x, f.y - f.hh * .5, f.hh * .78, a0, a1); ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#fff3b0'; ctx.font = 'bold 14px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; const lx = f.x + f.face * (f.hh * .78 + 34), ly = f.y - f.hh * .5; ctx.strokeText('방패 자세', lx, ly); ctx.fillText('방패 자세', lx, ly); }
     if (f.cnt > 0 && !f.dead) { ctx.strokeStyle = `rgba(255,226,110,${.45 + .35 * Math.sin(this.time * 24)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y - f.hh * .5, f.hw * .75, f.hh * .58, 0, 0, 7); ctx.stroke(); }
-    if (f.expose > 0 && !f.dead) { ctx.fillStyle = '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 8, f.top - 8); ctx.lineTo(f.x + 8, f.top - 8); ctx.lineTo(f.x, f.top + 2); ctx.closePath(); ctx.stroke(); ctx.fill(); }
+    if (f.expose > 0 && !f.dead) {
+      const pu = 1 + .12 * Math.sin(this.time * 18), tx = f.x + f.hw * .5 + 18, ty = f.top + 4;
+      ctx.fillStyle = f.expose < .3 && Math.floor(this.time * 14) % 2 ? '#fff' : '#ffb347'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(tx - 13 * pu, ty - 14 * pu); ctx.lineTo(tx + 13 * pu, ty - 14 * pu); ctx.lineTo(tx, ty + 6 * pu); ctx.closePath(); ctx.stroke(); ctx.fill();
+      ctx.font = 'bold 15px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText('빈틈', tx, ty - 22); ctx.fillStyle = '#ffd9a0'; ctx.fillText('빈틈', tx, ty - 22); ctx.textAlign = 'left';
+    }
     if (f.tele > 0 && !f.dead) {
       const k = Math.max(0, Math.min(1, 1 - f.teleLeft / .45)), sz = 10 + k * 7, ex = f.x - f.face * (f.hw * .5 + 22), ey = f.y - f.hh * .95 - (f.tele === 2 ? 4 : 0);
       ctx.fillStyle = f.tele === 2 ? '#ff4040' : '#ffb030'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
