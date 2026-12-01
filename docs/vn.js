@@ -12,11 +12,11 @@ const CSS = `#vn{background-size:cover;background-position:center;position:absol
 #vn .nx{position:absolute;right:14px;bottom:8px;color:#ffd34a;animation:vnb .8s infinite}@keyframes vnb{50%{transform:translateY(4px)}}
 #vn .vbar{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
 #vn .vbar button{background:rgba(0,0,0,.5);border:1px solid #667;border-radius:8px;padding:4px 10px;font-size:13px}
-#vn .log{position:absolute;inset:40px 10px 10px;background:rgba(5,7,14,.96);border:1px solid #667;border-radius:8px;padding:12px;overflow:auto;text-align:left;font-size:14px;line-height:1.6;z-index:3}
+#vn.plain .stagebox{justify-content:space-between;padding:0 4%;inset:34px 0 0 0}#vn.plain .ch{height:84%}#vn.plain .ch:only-child{margin-left:auto}#vn .log{position:absolute;inset:40px 10px 10px;background:rgba(5,7,14,.96);border:1px solid #667;border-radius:8px;padding:12px;overflow:auto;text-align:left;font-size:14px;line-height:1.6;z-index:3}
 #vn .log b{color:#9bd}`;
 export function playScene(scene, onDone) {
   if (!document.getElementById('vnCss')) { const s = document.createElement('style'); s.id = 'vnCss'; s.textContent = CSS; document.head.appendChild(s); }
-  const root = document.getElementById('stage'); const el = document.createElement('div'); el.id = 'vn';
+  const root = document.getElementById('stage'); const el = document.createElement('div'); el.id = 'vn'; if (scene.plain) { el.style.background = 'rgba(6,8,16,.45)'; el.classList.add('plain'); }
   el.innerHTML = '<div class="vbar"><button data-a="log">기록</button><button data-a="skip">건너뛰기</button></div><div class="stagebox"></div><div class="box"><div class="nm"></div><div class="tx"></div><span class="nx">▼</span></div>';
   root.appendChild(el);
   const sb = el.querySelector('.stagebox'), nm = el.querySelector('.nm'), tx = el.querySelector('.tx');
@@ -67,3 +67,26 @@ export const INTRO = {
     { t: '다음 상대는 더 빠르다. 준비되면 다시 불꽃 앞으로 와라.', who: 'guide', face: 'resolve' },
   ],
 };
+
+// 상대 직업별 등장 대사 초안(사용자 검토 전, 확정 아님). 대사와 그림은 사용자가 12/1 10:18~10:39 승인함. false로 바꾸면 일반 접속에서 숨긴다.
+export const VN_ENEMY_LIVE = true;
+export const ENEMY_LINES = {
+  knight: ['방패 뒤에서 기다리마. 부딪쳐 오려거든 각오하고 와라.'],
+  swordsman: ['칼끝이 먼저 말을 한다. 한 번에 세 번 베어 주지.'],
+  spearman: ['내 창이 닿는 곳까지가 내 영토다. 한 걸음도 넘어오지 마라.'],
+  brawler: ['무기는 필요 없다. 주먹이면 충분해.', '뛰어오르면 끌어내려 주마.'],
+  mage: ['불꽃은 거짓말을 하지 않지. 타기 전에 도망치는 게 좋을걸.'],
+  assassin: ['뒤를 돌아보기엔 늦었어.'],
+  king: ['무릎 꿇을 기회는 지금뿐이다. 왕은 두 번 묻지 않는다.'],
+  warlock: ['어둠은 네 약점을 이미 알고 있다.'],
+  champion: ['수많은 결투를 이겨 왔다. 네가 몇 번째 상대인지 세어 볼까.'],
+  warrior: ['정면으로 와라. 쪼개 줄 테니.'],
+};
+// ids: 등장 상대 직업 id 배열, names: id->이름. 매 출격 표시, 최대 2명, 중복 제외. 인물 그림은 vn/en/<id>.webp.
+export function enemyScene(ids, names) {
+  const use = []; for (const id of ids) if (ENEMY_LINES[id] && !use.includes(id)) use.push(id);
+  use.length = Math.min(use.length, 2); if (!use.length) return null;
+  const lines = []; for (const id of use) for (const t of ENEMY_LINES[id]) lines.push({ t, who: id });
+  const chars = {}; use.forEach((id, i) => { chars[id] = { name: names[id] || id, side: use.length === 1 ? 'right' : (i ? 'right' : 'left'), faces: { neutral: `vn/en/${id}.webp` } }; });
+  return { plain: true, chars, lines };
+}

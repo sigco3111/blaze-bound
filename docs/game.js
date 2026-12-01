@@ -1431,13 +1431,23 @@ function buildGear() {
   el.appendChild(col);
   const mm = rpgMods(s); $('#gearStat').textContent = `체력 x${mm.hp.toFixed(2)} · 공격 x${mm.dmg.toFixed(2)} · 이동 x${mm.speed.toFixed(2)} · 방어 ${(mm.def * 100).toFixed(0)}% · 스킬 대기 ${mm.cdr > 0 ? '-' : ''}${(mm.cdr * 100).toFixed(0)}%`;
 }
+function enemyIntro(m) {
+  if (state.mode !== 'rpg') return; const dev = /[?&]vndev=1\b/.test(location.search);
+  import('./vn.js?v=b44').then((v) => {
+    if (!dev && !v.VN_ENEMY_LIVE) return;
+    const ids = m.fighters.filter((f) => f !== m.player).map((f) => f.cid), names = {}; for (const id of CLASS_IDS) names[id] = CLASSES[id].name;
+    const sc = v.enemyScene(ids, names); if (!sc) return;
+    quitAsk = true; releaseAllTouch();
+    v.playScene(sc, () => { quitAsk = false; last = performance.now(); });
+  }).catch(() => {});
+}
 function startMatch() {
   const map = state.map === 'random' ? MAPS[Math.floor(Math.random() * MAPS.length)].id : state.map;
   const cfg = {
     type: state.type, size: state.type === 'team' ? state.size : state.ffa, rule: state.rule, ai: state.ai, enemyClass: state.enemyClass, map, playerClass: state.cls, killTime: 120,
     mods: state.mode === 'rpg' ? rpgMods(state.save) : { hp: 1, dmg: 1, speed: 1, def: 0 }, aiMods: state.mode === 'rpg' ? levelMods(Math.max(1, state.save.level + state.ai - 1)) : null, playerName: state.mode === 'rpg' ? `Lv.${state.save.level}` : '나',
   };
-  fxl.clear(); match = new Match(cfg, fxl); { const b2 = document.querySelector('#touch [data-act=skill2]'); b2.classList.toggle('hide', !match.player.cls.skill2); b2.textContent = match.player.cls.skill2 ? match.player.cls.skill2.name : ''; } if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; show(null); $('#pause').classList.remove('hide'); $('#auto').classList.remove('hide'); setAuto(false);
+  fxl.clear(); match = new Match(cfg, fxl); { const b2 = document.querySelector('#touch [data-act=skill2]'); b2.classList.toggle('hide', !match.player.cls.skill2); b2.textContent = match.player.cls.skill2 ? match.player.cls.skill2.name : ''; } if (window.BOT) match.player.ai = { t: 0, lvl: 1, dir: 0, think: 0 }; match.onEnd = endMatch; enemyIntro(match); show(null); $('#pause').classList.remove('hide'); $('#auto').classList.remove('hide'); setAuto(false);
 }
 function endMatch(m) {
   m.resultShown = true;
@@ -1472,7 +1482,7 @@ async function boot() {
   $('#btnArcade').onclick = () => { state.mode = 'arcade'; $('#toGear').classList.add('hide'); $('#modeName').textContent = '아케이드 모드'; $('#modeDesc').textContent = '육성 보정 없이 캐릭터 기본 성능으로 겨룹니다'; show('#setup'); };
   $('#toSelect').onclick = () => { buildSelect(); show('#select'); };
   $('#backTitle').onclick = () => show('#title'); $('#backSetup').onclick = () => show('#setup');
-  $('#go').onclick = () => { const dev = /[?&]vndev=1\b/.test(location.search); if (state.mode === 'rpg' && (dev || !state.save.vnIntro)) { import('./vn.js?v=b43').then((m) => { if (!dev && !m.VN_LIVE) return startMatch(); show(null); m.playScene(m.INTRO, () => { if (!dev) { state.save.vnIntro = 1; storeSave(state.save); } startMatch(); }); }).catch(() => startMatch()); } else if (dev) { show(null); import('./vn.js?v=b43').then((m) => m.playScene(m.INTRO, startMatch)).catch(() => startMatch()); } else startMatch(); }; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
+  $('#go').onclick = () => { const dev = /[?&]vndev=1\b/.test(location.search); if (state.mode === 'rpg' && (dev || !state.save.vnIntro)) { import('./vn.js?v=b44').then((m) => { if (!dev && !m.VN_LIVE) return startMatch(); show(null); m.playScene(m.INTRO, () => { if (!dev) { state.save.vnIntro = 1; storeSave(state.save); } startMatch(); }); }).catch(() => startMatch()); } else if (dev) { show(null); import('./vn.js?v=b44').then((m) => m.playScene(m.INTRO, startMatch)).catch(() => startMatch()); } else startMatch(); }; $('#toGear').onclick = () => { buildGear(); show('#gear'); }; $('#gearBack').onclick = () => { $('#modeDesc').textContent = `성장한 능력치가 적용됩니다 · Lv.${state.save.level}`; show('#setup'); };
   $('#again').onclick = startMatch; $('#toMenu').onclick = () => { match = null; ctx.clearRect(0, 0, W, H); show('#title'); };
   $('#auto').onclick = () => setAuto(); $('#pause').onclick = () => { if (!match || quitAsk) return; quitAsk = true; releaseAllTouch(); $('#quitAsk').classList.remove('hide'); };
   $('#quitNo').onclick = () => { quitAsk = false; $('#quitAsk').classList.add('hide'); last = performance.now(); };
